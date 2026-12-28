@@ -32,7 +32,8 @@ sup a{text-decoration:none;font-weight:700;padding:0 1px}
 #top .lead{color:#dbe5fb}#top .pills{margin-top:20px}#top .pill:has(:checked){background:#fff;color:var(--field);border-color:#fff}
 .scan{background:#08090b;border-radius:14px;padding:12px 14px 14px;color:#e9ecef}.scan svg{display:block;width:100%;height:auto}
 .scan svg text{font:500 20px "Red Hat Text",sans-serif;fill:#e9ecef}
-.scan svg #lab text{font-size:23px}.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin:10px 0 0}.nums dt{font-size:13px;color:#aab1b9}.nums dd{margin:0;font:800 21px "Red Hat Display",sans-serif}.nums .off{color:#ff8a93}
+.scan svg #lab text{font-size:23px}#hs,#ht{display:none}.on #hs,.on #ht{display:inline}.on #geo,.on #tr>:not(text){display:none}.scan .on #lab text,.scan .on #tr text{paint-order:stroke;stroke:#08090b;stroke-width:4px}
+.scanfoot button{flex:none}.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin:10px 0 0}.nums dt{font-size:13px;color:#aab1b9}.nums dd{margin:0;font:800 21px "Red Hat Display",sans-serif}.nums .off{color:#ff8a93}
 .scanfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;font-size:13px;color:#aab1b9}
 #read{margin-top:22px;display:grid;gap:10px;min-height:172px}#read b{color:#ffb3b8}
 </style>
@@ -48,7 +49,7 @@ sup a{text-decoration:none;font-weight:700;padding:0 1px}
 <div class="scan">
 <svg id="us" viewBox="0 0 520 590" role="img" aria-label="Schematic apical four-chamber view with LVOT Doppler and IVC traces"></svg>
 <dl class="nums" id="nums"></dl>
-<div class="scanfoot"><span>Schematic with illustrative values. Cardiac output assumes a 2.0 cm LVOT.</span><button id="freeze" type="button">Freeze</button></div>
+<div class="scanfoot"><span>Simulated ultrasound with illustrative values. Cardiac output assumes a 2.0 cm LVOT.</span><button id="freeze" type="button">Freeze</button></div>
 </div>
 </div></header>
 
@@ -101,11 +102,12 @@ sup a{text-decoration:none;font-weight:700;padding:0 1px}
 .how{display:grid;gap:44px 40px;margin-top:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}.how article{scroll-margin-top:64px}.how article:target h4{color:var(--red)}
 .how svg{display:block;width:100%;height:auto;background:#08090b;border-radius:12px}.how svg text{font:500 13px "Red Hat Text",sans-serif;fill:#e9ecef}.how svg .c{fill:#ff9aa2;font-weight:700}.how svg .cap{fill:#aab1b9}
 .how h4{font:800 19px/1.25 "Red Hat Display",sans-serif;margin:14px 0 0}.how ol{margin:8px 0 0;padding-left:20px;font-size:15px}.how li{margin-bottom:5px}.how .cut{font-size:14px;color:var(--soft);margin-top:8px}.how .cut b{color:var(--ink)}
+.how h4{margin:0 0 10px}.how figure,.views figure{margin:0 0 10px}figcaption{font-size:13px;color:var(--soft);margin-top:5px;line-height:1.4}.real img{display:block;width:100%;background:#000;border-radius:10px}.views .real img{aspect-ratio:5/4;object-fit:contain}.reals{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}#m-vexus .reals{grid-template-columns:minmax(0,1fr)}.how svg.sim text{paint-order:stroke;stroke:#08090b;stroke-width:3px}
 #howto h3.g{margin-top:44px;padding-top:14px;border-top:2px solid var(--ink);font-size:22px}.see{display:inline-flex;align-items:center;min-height:32px;font-weight:500;font-size:14px}
 </style>
 <section class="band" id="measure" style="padding-top:0">
 <h2>How to measure each index, in pictures</h2>
-<p class="lead">On the left: the view and where the cursor goes. On the right: the trace, with the measurement in pink. These are simplified drawings, not patient images.</p>
+<p class="lead">“Real scan” marks a published patient image, used under an open licence. “Simulated image” marks a computer-made picture. It shows the cursor position on the left and the measurement in pink on the right.</p>
 <div id="howto"></div></section>
 
 <section class="band rose" id="fluid">
@@ -214,6 +216,9 @@ Formal echo needed: Y / N, reason:</pre></div></div></section>
 <li id="s13">Acute cor pulmonale definitions across ICU studies. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7941786">PMC7941786</a></li>
 <li id="s14">Echo and mortality in cardiogenic shock. <a href="https://pubmed.ncbi.nlm.nih.gov/34710882/">Shock 2022;57:336</a></li>
 <li id="s15">Tamponade inflow variation card. <a href="https://acep.org/siteassets/sites/ultrasound/media/documents/cardiactamponadeinflow.pdf">ACEP Ultrasound Section</a></li>
+<li id="s16">Walley PE et al. Goal-directed echocardiography in critical care. <a href="https://doi.org/10.1186/s13054-014-0681-z">Crit Care 2014;18:681</a>. Images from Figures 2 and 3, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, cropped and resized.</li>
+<li id="s17">Schneider M, Binder T. Echocardiographic evaluation of the right heart. <a href="https://doi.org/10.1007/s00508-018-1330-3">Wien Klin Wochenschr 2018;130:413</a>. Images from Figures 1, 2 and 4, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, cropped and resized.</li>
+<li id="s18">Assavapokee T et al. Decoding VExUS. <a href="https://doi.org/10.1186/s13089-024-00396-z">Ultrasound J 2024;16:48</a>. Images from Figures 5, 17, 25 and 30, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, cropped and resized.</li>
 </ol>
 <p class="note" style="margin-top:20px">Sources accessed 28 December 2026.</p>
 </section>
@@ -237,9 +242,9 @@ const cv=document.createElement('canvas');cv.width=cv.height=160;const cx=cv.get
 for(let i=0;i<im.data.length;i+=4){sd=(sd*16807)%2147483647;const g=95+(sd%95);im.data[i]=g;im.data[i+1]=g+2;im.data[i+2]=g+6;im.data[i+3]=255}cx.putImageData(im,0,0);
 const cut='M260 6 L520 316 A404 404 0 0 1 0 316 Z';
 $('us').innerHTML=`<defs><pattern id="sp" width="160" height="160" patternUnits="userSpaceOnUse"><image href="${cv.toDataURL()}" width="160" height="160"/></pattern><clipPath id="sec"><path d="${cut}"/></clipPath></defs>
-<g clip-path="url(#sec)"><rect width="520" height="420" fill="url(#sp)"/><rect width="520" height="420" fill="#0b0d10" opacity=".78"/>
+<g id="geo" clip-path="url(#sec)"><rect width="520" height="420" fill="url(#sp)"/><rect width="520" height="420" fill="#0b0d10" opacity=".78"/>
 <g transform="translate(16 52) scale(.86)"><path id="peri" fill="none" stroke="#b9bfc6"/><path id="fluid0" fill="#050607" stroke="#050607"/><path id="epi" fill="url(#sp)"/><g fill="#050607"><path id="lv"/><path id="rv"/><path id="laa"/><path id="raa"/></g><g id="val" stroke="#eef1f4" stroke-width="4" stroke-linecap="round"></g>
-</g></g><g id="lab" text-anchor="middle" transform="translate(16 52) scale(.86)"></g>
+</g></g><svg id="hs" width="520" height="420" viewBox="0 0 416 336" preserveAspectRatio="none"><image id="hi" width="5824" height="336"/></svg><image id="ht" y="430" width="520" height="160"/><g id="lab" text-anchor="middle" transform="translate(16 52) scale(.86)"></g>
 <g id="tr"></g><path id="cur" stroke="#fff" stroke-width="1.5" opacity=".75"/>`;
 const set=(i,d)=>$(i).setAttribute('d',d);
 function heart(p){const c=cur,s=p<.45?Math.sin(Math.PI*p/.45):0,k=c.eff&&p>.45&&p<.85?Math.sin(Math.PI*(p-.45)/.4):0;
@@ -249,17 +254,19 @@ function heart(p){const c=cur,s=p<.45?Math.sin(Math.PI*p/.45):0,k=c.eff&&p>.45&&
  set('rv',`M${sx} ${rby}C${sx-2} ${rby-60} ${sx+4} ${rt+30} ${sx+4} ${rt}C${sx-26} ${rt+6} ${f-8+34*k} ${rby-70} ${f} ${rby}Z`);
  const e=`M${fx-10} 250C${fx-20} 170 ${sx-40} ${ay-16} ${mid-4} ${ay-20}C${mid+c.aw+46} ${ay-16} ${R+34} 170 ${R+18} 250L${R+22} 318Q${R} 368 ${mid-10} 362L${sx-10} 362Q${fx-2} 366 ${fx-14} 314Z`;
  set('epi',e);set('fluid0',e);set('peri',e);$('fluid0').setAttribute('stroke-width',(c.eff||2)*2);$('peri').setAttribute('stroke-width',(c.eff||2)*2+7);
- const g=5*s;set('laa',`M${l} ${by+7}L${r} ${by+7}C${R+16+g} 275 ${R+14+g} 346 ${mid+6} 348C${L-4} 348 ${L-6} 290 ${l} ${by+7}Z`);
- const rk=c.eff&&p<.4?16*Math.sin(Math.PI*p/.4):0;set('raa',`M${f} ${rby+7}L${sx} ${rby+7}C${sx+2} 290 ${sx} 348 ${sx-c.rw/2+4} 348C${fx-6+rk*1.6} 346 ${fx-10+rk*2} 285 ${f} ${rby+7}Z`);
+ const g=5*s,vg=s>.02?7:-2;set('laa',`M${l} ${by+vg}L${r} ${by+vg}C${R+16+g} 275 ${R+14+g} 346 ${mid+6} 348C${L-4} 348 ${L-6} 290 ${l} ${by+vg}Z`);
+ const rk=c.eff&&p<.4?16*Math.sin(Math.PI*p/.4):0;set('raa',`M${f} ${rby+vg}L${sx} ${rby+vg}C${sx+2} 290 ${sx} 348 ${sx-c.rw/2+4} 348C${fx-6+rk*1.6} 346 ${fx-10+rk*2} 285 ${f} ${rby+vg}Z`);
  const o=s>.02?0:24,vl=(a,b,y)=>`<path d="M${a} ${y+3}L${(a+b)/2-(o?(b-a)*.3:1)} ${y+3-o}M${b} ${y+3}L${(a+b)/2+(o?(b-a)*.3:1)} ${y+3-o}"/>`;$('val').innerHTML=vl(l,r,by)+vl(f,sx,rby);
  $('lab').innerHTML=`<text x="${mid}" y="178">LV</text><text x="${sx-c.rw/2+3}" y="212">RV</text><text x="${mid}" y="312">LA</text><text x="${sx-c.rw/2}" y="312">RA</text>`+(c.eff?`<text x="${R+92}" y="150" style="fill:#ff9aa2">Fluid</text>`:c.dag?`<text x="${mid+124}" y="104" style="fill:#ff9aa2">Balloons</text>`:'')}
 function traces(){const c=cur,rr=60/c.hr,n=Math.round(4/rr),X=520/n;c.T=n*rr;let d='M0 438';for(let i=0;i<n;i++){const x=i*X,w=X*.4,q=c.eff?1+.28*Math.cos(i/n*2*Math.PI):1,pk=c.dag?74:Math.min(74,c.v/(.4*rr*.667)*.5*q);
  d+=`L${x} 438`+(c.dag?`C${x+w*.55} 452 ${x+w*.7} ${438+pk*.8} ${x+w*.78} ${438+pk}`:`C${x+w*.2} ${438+pk*1.3} ${x+w*.7} ${438+pk*1.3} ${x+w} 438`)+`L${x+w} 438`}d+='L520 438';
  const h=c.ivc*18,y=560,a=[],b=[];for(let x=0;x<=520;x+=10){const z=h/2*(1-c.col/100*(.5-.5*Math.cos(x/520*2*Math.PI)));a.push(x+' '+(y-z));b.unshift(x+' '+(y+z))}
  $('tr').innerHTML=`<path d="M0 438H520" stroke="#6d757e"/><path d="${d}" fill="#5b93ff" stroke="#a9c6ff" stroke-width="1.5"/><text x="4" y="428">LVOT Doppler</text><rect y="532" width="520" height="56" fill="url(#sp)" opacity=".5"/><path d="M${a.join('L')}L${b.join('L')}Z" fill="#050607"/><text x="4" y="526">IVC over one breath</text>`}
-function draw(){heart((t/(60/cur.hr))%1);const x=(t%cur.T)/cur.T*520;set('cur',`M${x} 436V516M${x} 532V588`)}
+const load=u=>new Promise((y,n)=>{const i=new Image();i.onload=()=>y(u);i.onerror=n;i.src=u});
+function skin(i){const c=P[i],u=$('us');u.classList.remove('on');Promise.all([load(`img/pocus/hero${i}.webp`),load(`img/pocus/hero-tr${i}.webp`)]).then(([a,b])=>{if(cur!==c)return;$('hi').setAttribute('href',a);$('ht').setAttribute('href',b);u.classList.add('on')}).catch(()=>{})}
+function draw(){const ph=(t/(60/cur.hr))%1;heart(ph);$('hs').setAttribute('viewBox',`${Math.floor(ph*14)*416} 0 416 336`);const x=(t%cur.T)/cur.T*520;set('cur',`M${x} 436V516M${x} 532V588`)}
 function loop(now){if(!play)return;t+=Math.min(.05,(now-last)/1000);last=now;draw();requestAnimationFrame(loop)}
-function pick(i){cur=P[i];traces();const c=cur,bad=(c.bad||'').split(' '),co=c.v?(3.1416*c.v*c.hr/1000).toFixed(1)+' L/min':'Not valid';
+function pick(i){cur=P[i];traces();skin(i);const c=cur,bad=(c.bad||'').split(' '),co=c.v?(3.1416*c.v*c.hr/1000).toFixed(1)+' L/min':'Not valid';
  $('nums').innerHTML=[['ef','LVEF',c.ef],['r','RV:LV area',c.r],['ivc','IVC, collapse',`${c.ivc.toFixed(1)} cm, ${c.col}%`],['v','LVOT VTI',c.v?c.v+' cm':'Not valid'],['hr','Heart rate',c.hr+'/min'],['co','Cardiac output',co]].map(([k,a,b])=>`<div><dt>${a}</dt><dd class="${bad.includes(k)?'off':''}">${b}</dd></div>`).join('');
  $('read').innerHTML=`<p><b>You see:</b> ${c.see}</p><p><b>It means:</b> ${c.mean}</p><p><b>First move:</b> ${c.act}</p>`;draw()}
 $('pats').addEventListener('change',e=>pick(+e.target.id.slice(3)));
@@ -269,13 +276,16 @@ pick(2);lab();if(play){last=performance.now();requestAnimationFrame(loop)}
 
 /* views */
 const G='#8d949b',K='#050607',sv=b=>`<svg viewBox="0 0 220 180" aria-hidden="true"><path d="M110 4L216 132A168 168 0 0 1 4 132Z" fill="#24282d"/>${b}</svg>`;
+const W='<a href="#s16">Walley 2014</a>',SB='<a href="#s17">Schneider 2018</a>',AS='<a href="#s18">Assavapokee 2024</a>';
+const scan=(f,alt,by,cap='')=>`<figure class="real"><img src="img/pocus/${f}.webp" alt="${alt}" loading="lazy"><figcaption><b>Real scan.</b> ${cap} ${by}</figcaption></figure>`;
+const VI=[['view-plax','Ultrasound: parasternal long axis with RV, LV, aortic valve and LA labelled',W],['view-psax','Ultrasound: parasternal short axis with RV and LV labelled',W],['view-a4c','Ultrasound: apical four chamber with all chambers labelled',W],['view-sc','Ultrasound: subcostal four chamber with liver and chambers labelled',W],['ivc','Ultrasound: IVC long axis entering the right atrium, with a measurement arrow',AS,'Arrow: 2 cm from the right atrium.']];
 $('viewlist').innerHTML=[
 ['Parasternal long axis',sv(`<path d="M30 92C34 60 90 50 180 62L192 118C150 148 60 146 30 92Z" fill="${G}"/><path d="M62 66C90 54 130 56 172 66L168 76C130 70 90 70 58 80Z" fill="${K}"/><path d="M44 98C54 84 100 82 128 88L124 122C90 130 56 124 44 98Z" fill="${K}"/><path d="M128 84L190 78L192 100L130 104Z" fill="${K}"/><path d="M130 108L186 106C190 130 150 138 128 124Z" fill="${K}"/><path d="M128 104L104 98M128 122L106 116" stroke="#fff" stroke-width="3"/><text x="76" y="112">LV</text><text x="146" y="97">Ao</text><text x="146" y="126">LA</text>`),'Left sternal edge, 3rd to 4th space. Marker to right shoulder.','LV squeeze, EPSS, LVOT diameter, aortic root, effusion','Fluid in front of the descending aorta is pericardial. Behind it is pleural.'],
 ['Parasternal short axis',sv(`<circle cx="124" cy="96" r="50" fill="${G}"/><path d="M84 62C50 66 44 110 76 134C68 110 70 84 84 62Z" fill="${K}" stroke="${G}" stroke-width="7"/><circle cx="124" cy="96" r="29" fill="${K}"/><circle cx="106" cy="110" r="7" fill="${G}"/><circle cx="142" cy="110" r="7" fill="${G}"/><text x="114" y="94">LV</text><text x="48" y="58">RV</text>`),'Rotate 90° clockwise from long axis. Marker to left shoulder.','Global squeeze, regional walls, D-shaped septum','Keep the LV round. An oblique cut fakes a D shape.'],
 ['Apical four and five chamber',sv(`<path d="M62 108C64 50 96 26 124 28C156 32 168 70 164 108L166 150Q114 176 60 150Z" fill="${G}"/><path d="M116 104C112 66 120 40 130 40C146 42 156 72 150 104Z" fill="${K}"/><path d="M72 104C72 80 90 60 106 56C108 80 106 92 106 104Z" fill="${K}"/><path d="M116 110H150C158 134 146 156 132 154C116 152 112 130 116 110Z" fill="${K}"/><path d="M72 110H106C108 134 102 154 88 154C72 152 66 130 72 110Z" fill="${K}"/><text x="122" y="92">LV</text><text x="80" y="98">RV</text>`),'At the apex beat, patient rolled left. Marker to the left. Tilt up for five chambers.','RV:LV size, TAPSE, MAPSE, mitral Doppler. LVOT VTI in five chamber','Slide down and out if the apex moves towards you: that view is foreshortened.'],
 ['Subcostal',sv(`<path d="M20 60C60 24 150 20 190 52L180 70C140 48 80 50 40 78Z" fill="#6d5650"/><path d="M44 104C70 66 160 62 188 104C176 150 80 160 44 104Z" fill="${G}"/><path d="M96 80C124 70 158 78 174 98L104 100Z" fill="${K}"/><path d="M104 110L174 108C160 132 124 138 104 130Z" fill="${K}"/><path d="M92 84L96 102L56 104C62 94 76 86 92 84Z" fill="${K}"/><path d="M58 112L96 110L96 132C80 132 66 126 58 112Z" fill="${K}"/><text x="118" y="95">RV</text><text x="118" y="126">LV</text><text x="76" y="44">Liver</text>`),'Below the xiphoid, probe nearly flat. Marker to the left. Use the liver as a window.','Effusion, RV wall thickness, overall squeeze','In cardiac arrest, record a clip during the pulse check. Do not prolong the pause.'],
 ['IVC',sv(`<path d="M8 128L70 46C120 34 170 60 186 112L168 160Q100 186 8 128Z" fill="#6d5650"/><path d="M26 112C70 104 110 104 150 104L152 128C110 126 70 128 30 134Z" fill="${K}"/><path d="M86 66L104 106L118 106L98 62Z" fill="${K}"/><path d="M150 92C176 84 200 100 192 130C180 150 156 146 150 132Z" fill="${K}" stroke="${G}" stroke-width="5"/><text x="56" y="124">IVC</text><text x="160" y="122">RA</text><text x="112" y="80">Hepatic v.</text>`),'From subcostal, turn the marker to the head. Follow the IVC into the right atrium.','Diameter and change with breathing','Check in short axis too. The vessel can slide out of plane and appear to collapse.']
-].map(([n,s,a,b,c])=>`<article>${s}<h3>${n}</h3><p><b>Place.</b> ${a}</p><p><b>Use for.</b> ${b}.</p><p><b>Tip.</b> ${c}</p></article>`).join('');
+].map(([n,s,a,b,c],i)=>`<article>${scan(...VI[i])}<h3>${n}</h3><p><b>Place.</b> ${a}</p><p><b>Use for.</b> ${b}.</p><p><b>Tip.</b> ${c}</p></article>`).join('');
 
 /* index table: cat, core, name, how, ref, worry, caveat, src */
 const I=[
@@ -329,7 +339,7 @@ const pic=(l,r,cl,cr)=>`<svg viewBox="0 0 356 200" role="img" aria-label="${cl};
 const box='<rect x="0" y="8" width="162" height="164" fill="#15181c"/>';
 /* apical view: s systole, rw RV width, five = aortic outflow shown */
 const A4=(o={},ov='')=>{const s=o.s||0,by=112-8*s,w=(o.lw||38)*(1-.4*s),m=o.m||107,l=m-w/2,r=m+w/2,at=36+7*s,sx=o.sx||80,rw=o.rw||30,fx=sx-rw,f=fx+9*s,rt=(o.rt||58)+4*s,L=o.five?l+17:l,L0=m-(o.lw||38)/2,R0=m+(o.lw||38)/2,op=s?1:9;
-return SEC+`<g transform="translate(6 4) scale(.92)"><path d="M${fx-6} 114C${fx-10} 74 ${sx-14} 27 ${m-2} 25C${R0+10} 27 ${R0+14} 78 ${R0+8} 114L${R0+10} 148Q${R0+6} 168 ${m} 167H${sx}Q${fx} 168 ${fx-7} 146Z" fill="${GY}"/><g fill="${BK}"><path d="M${l} ${by}C${l-5} ${by-40} ${m-w*.42} ${at} ${m} ${at}C${m+w*.42} ${at} ${r+6} ${by-40} ${r} ${by}Z"/><path d="M${sx} ${by}C${sx-1} ${by-28} ${sx+3} ${rt+14} ${sx+3} ${rt}C${sx-12} ${rt+3} ${f-4} ${by-34} ${f} ${by}Z"/><path d="M${L} ${by+4}H${r}C${R0+9} 128 ${R0+7} 161 ${m+3} 161C${L-1} 161 ${L-2} 138 ${L} ${by+4}Z"/><path d="M${f} ${by+4}H${sx}C${sx+1} 132 ${sx-1} 161 ${sx-rw/2} 161C${fx-3} 160 ${fx-4} 132 ${f} ${by+4}Z"/>${o.five?`<path d="M${l} ${by-2}H${l+12}L${l+11} 150H${l-3}Z"/>`:''}</g>
+return SEC+`<g transform="translate(6 4) scale(.92)"><path d="M${fx-6} 114C${fx-10} 74 ${sx-14} 27 ${m-2} 25C${R0+10} 27 ${R0+14} 78 ${R0+8} 114L${R0+10} 148Q${R0+6} 168 ${m} 167H${sx}Q${fx} 168 ${fx-7} 146Z" fill="${GY}"/><g fill="${BK}"><path d="M${l} ${by}C${l-5} ${by-40} ${m-w*.42} ${at} ${m} ${at}C${m+w*.42} ${at} ${r+6} ${by-40} ${r} ${by}Z"/><path d="M${sx} ${by}C${sx-1} ${by-28} ${sx+3} ${rt+14} ${sx+3} ${rt}C${sx-12} ${rt+3} ${f-4} ${by-34} ${f} ${by}Z"/><path d="M${L} ${by+(s?4:-2)}H${r}C${R0+9} 128 ${R0+7} 161 ${m+3} 161C${L-1} 161 ${L-2} 138 ${L} ${by+(s?4:-2)}Z"/><path d="M${f} ${by+(s?4:-2)}H${sx}C${sx+1} 132 ${sx-1} 161 ${sx-rw/2} 161C${fx-3} 160 ${fx-4} 132 ${f} ${by+(s?4:-2)}Z"/>${o.five?`<path d="M${l} ${by-2}H${l+12}L${l+11} 150H${l-3}Z"/>`:''}</g>
 <g stroke="${WH}" stroke-width="2.4"><path d="M${L} ${by+2}L${(L+r)/2-(s?1:7)} ${by+2-op}M${r} ${by+2}L${(L+r)/2+(s?1:7)} ${by+2-op}M${f} ${by+2}L${(f+sx)/2-(s?1:6)} ${by+2-op}M${sx} ${by+2}L${(f+sx)/2+(s?1:6)} ${by+2-op}"/>${o.five?`<path d="M${l-1} 122l5 5M${l+12} 122l-5 5"/>`:''}</g>
 ${o.nl?'':T(m+(o.lx||0),74,'LV')+T(sx-rw/2+1+(o.rx||0),98+(o.ry||0),'RV')+T(o.five?m+7:m+(o.lx||0),144,'LA')+T(sx-rw/2,144,'RA')}${ov}</g>`};
 const PL=(ov='',o={})=>SEC+`<g transform="translate(-4 14) scale(.8)">${o.eff?`<path d="M14 98C20 50 88 34 206 46L208 134C160 176 52 172 14 98Z" fill="${BK}" stroke="#b9bfc6" stroke-width="3"/>`:''}<path d="M24 96C30 60 88 48 202 56L204 134C160 158 60 154 24 96Z" fill="${GY}"/><g fill="${BK}"><path d="M56 68C90 54 130 54 168 60L164 ${o.col?66:74}C130 ${o.col?60:68} 92 ${o.col?70:72} 54 82Z"/><path d="M36 100C46 86 90 82 126 85L128 124C92 136 50 130 36 100Z"/><path d="M122 85L140 84C147 75 161 75 168 82L204 79V102L168 102C161 109 147 109 140 105L122 107Z"/><path d="M130 113L142 111L203 109C206 134 162 146 128 128Z"/></g><path d="${o.open?'M136 108L112 114M128 126L112 115M140 84l15 4M140 105l15 -4':'M136 108L106 97M128 126L110 118M140 84l9 10M140 105l9 -11'}" stroke="${WH}" stroke-width="3"/><circle cx="150" cy="${o.eff?172:160}" r="9" fill="${BK}" stroke="${GY}" stroke-width="3"/>${o.nl?'':`<g style="font-size:15px">${T(72,113,'LV')}${T(186,96,'Ao')}${T(178,128,'LA')}${T(o.rvx||108,70,'RV')}</g>`}${ov}</g>`;
@@ -376,9 +386,24 @@ const H=[
 ['coll',[29],'RV diastolic collapse',pic(PL(cur2(110,-10,103,166),{eff:1,col:1,rvx:78}),box+`<rect x="0" y="8" width="162" height="22" fill="${BK}"/>`+line(wave(2,p=>34+20*hump(p,.52,.74)),8,GY)+line(wave(2,p=>78+3*hump(p,.05,.5)),12,GY)+line(wave(2,p=>136-40*hump(p,.5,.72)-22*hump(p,.8,.97)),3,WH)+`<path d="M50.5 58V94" stroke="${PK}" stroke-dasharray="3 3" stroke-width="2"/>`+T(58,66,'Wall dips in','c','start')+T(81,162,'Mitral opens')+T(112,24,'Fluid'),'Parasternal long axis','M-mode timing'),['Put the M-mode line through the RV free wall and the mitral leaflet together.','The mitral valve opens in diastole. Use it as your clock.','If the RV wall dips inwards while the mitral valve is open, that is diastolic collapse.','In apical or subcostal view, look for the RA wall folding in during systole.']],
 ['inflow',[30],'Inflow variation',pic(A4({lx:-11,ry:-14},cur2(100,0,110,165)+gate(107,100)+gate(66,100)),box+base(140)+fill(wave(6,(p,b)=>140-[88,72,48,44,66,86][b%6]*hump(p,.1,.5)-[88,72,48,44,66,86][b%6]*.5*hump(p,.55,.85)),140)+cal(8,140,8,52,'Max',14,48)+cal(89,140,89,96,'Min',78,88)+T(81,162,'Breathing in lowers mitral E','cap'),'Apical four chamber','Pulsed Doppler, slow sweep'),['Place the gate at the mitral tips. Repeat at the tricuspid tips.','Slow the sweep to 25 mm/s and record several breaths.','Mitral E falls on breathing in. Tricuspid E rises.','Mitral variation (%) = (expiration − inspiration) ÷ expiration × 100. Tricuspid uses the same formula and gives a negative number.']],
 ['root',[31],'Aortic root',pic(PL(cal(154,76,154,108)+`<text class="c" x="128" y="38" style="font-size:16px">Sinuses</text><path d="M152 44L154 70" stroke="${PK}" stroke-width="1.5"/>`),`<path d="M0 72H34C46 40 84 40 96 70H162V116H96C84 146 46 146 34 114H0Z" fill="${BK}" stroke="${GY}" stroke-width="9"/><path d="M34 74L56 93L34 112" fill="none" stroke="${WH}" stroke-width="3"/>${cal(66,48,66,138,'Sinuses',74,98)}${cal(20,76,20,110)}${T(24,166,'LVOT','c')}${T(130,166,'Ascending')}`,'Parasternal long axis','Where to measure'),['Get the root lying flat across the screen, with both walls sharp.','At end diastole, measure the widest point of the sinuses, at right angles to the vessel.','Slide up one rib space to see more of the ascending aorta.','Look for a flap and use colour for regurgitation. If you suspect dissection, do not wait: get CT aorta.']]];
+const RE={
+ef:[['lv-big','Ultrasound: parasternal long axis with a dilated left ventricle',W,'Dilated LV.']],
+ivc:[['ivc','Ultrasound: IVC long axis with diameter arrow',AS,'Measure across the vessel, 2 cm from the right atrium.']],
+vexus:[['vexus-hv','Hepatic vein Doppler: normal, congested, severe',AS,'Hepatic vein.'],['vexus-pv','Portal vein Doppler: normal, congested, severe',AS,'Portal vein.'],['vexus-rv','Renal vein Doppler: normal, congested, severe',AS,'Renal vein, below the line.']],
+rvlv:[['rv-measure','Ultrasound: RV width measured at base and mid level',SB,'RV measured at base and mid level.'],['rv-big','Ultrasound: apical four chamber with dilated RV and RA',W,'Dilated RV and RA.']],
+dsign:[['view-psax','Ultrasound: normal round LV in short axis',W,'Round LV.'],['dsign','Ultrasound: dilated RV flattening the septum',W,'Dilated RV, flat septum.']],
+tapse:[['tapse','M-mode through the tricuspid annulus, TAPSE 2.3 cm',SB,'TAPSE 23 mm: normal.']],
+rvs:[['rvs','Tissue Doppler of the RV free wall, S prime 17 cm/s',SB,'S′ 17 cm/s: normal.']],
+fac:[['fac-ed','Ultrasound: RV traced in end diastole, 29.2 cm2',SB,'End diastole, 29.2 cm².'],['fac-es','Ultrasound: RV traced in end systole',SB,'End systole.']],
+tr:[['tr-colour','Colour Doppler of a tricuspid regurgitation jet',SB,'Find the jet with colour.'],['tr-cw','Continuous wave Doppler of tricuspid regurgitation, 3.7 m/s',SB,'Peak 3.7 m/s: raised.']],
+rvot:[['rvot','Pulsed Doppler in the RV outflow tract, acceleration time 76 ms',SB,'Acceleration time about 76 ms: short.']],
+eff:[['eff-a4c','Ultrasound: circumferential effusion, apical view. PE marks the effusion',W,'Apical. PE = pericardial effusion.'],['eff-sc','Ultrasound: circumferential effusion, subcostal view',W,'Subcostal: black rim around the heart.']]};
+const FLAT={plr:1,dsign:1,vexus:1},drawn=c=>c[0]=='vexus'?'':`<figure>${c[3]}<figcaption>${FLAT[c[0]]?'Diagram':'Simulated image'}: where to place the cursor and what to measure.</figcaption></figure>`;
 {let h='',open=0;for(const c of H){if(c.length==1){h+=(open?'</div>':'')+`<h3 class="g">${c[0]}</h3><div class="how">`;open=1;continue}
-h+=`<article id="m-${c[0]}">${c[3]}<h4>${c[2]}</h4><ol>${c[4].map(s=>`<li>${s}</li>`).join('')}</ol><p class="cut">Cut-off. ${c[1].map(i=>`<b>${I[i][2]}:</b> ${lt(I[i][5])}`).join('. ')}.</p></article>`}
+h+=`<article id="m-${c[0]}"><h4>${c[2]}</h4><div class="reals">${(RE[c[0]]||[]).map(x=>scan(...x)).join('')}</div>${drawn(c)}<ol>${c[4].map(s=>`<li>${s}</li>`).join('')}</ol><p class="cut">Cut-off. ${c[1].map(i=>`<b>${I[i][2]}:</b> ${lt(I[i][5])}`).join('. ')}.</p></article>`}
 $('howto').innerHTML=h+'</div>'}
+/* swap flat drawings for simulated ultrasound once the picture has loaded; labels and measurements stay on top */
+for(const c of H)if(c.length>1&&!FLAT[c[0]]){const sv=document.querySelector(`#m-${c[0]} figure>svg`);load(`img/pocus/sim-${c[0]}.webp`).then(u=>{for(const e of [...sv.querySelectorAll('*')]){const a=k=>e.getAttribute(k),keep=e.tagName=='text'||a('stroke')==PK||a('fill')==PK||a('stroke-dasharray')||e.tagName=='g';if(!keep)e.remove()}sv.insertAdjacentHTML('afterbegin',`<image href="${u}" width="356" height="200"/>`);sv.classList.add('sim')}).catch(()=>{})}
 const seeId={};for(const c of H)if(c.length>1)c[1].forEach(i=>seeId[i]=c[0]);
 [...$('idx').tBodies[0].rows].forEach((r,i)=>r.cells[1].insertAdjacentHTML('beforeend',`<br><a class="see" href="#m-${seeId[i]}">See picture</a>`));
 
