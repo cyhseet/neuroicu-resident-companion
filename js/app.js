@@ -1066,13 +1066,17 @@
       { id: 'quiz', label: 'Quiz', icon: 'graduation' }
     ];
     return `
-      <nav class="bottom-nav" aria-label="Mobile Navigation">
+      <nav class="bottom-nav" style="grid-template-columns:repeat(6,1fr)" aria-label="Mobile Navigation">
         ${items.map((it) => `
           <button type="button" class="bnav-btn ${appState.view === it.id ? 'active' : ''}" data-nav="${it.id}">
             ${svg(it.icon, 19)}
             <span>${it.label}</span>
           </button>
         `).join('')}
+        <a class="bnav-btn" href="./cardiac-pocus.html" style="text-decoration:none">
+          ${svg('activity', 19)}
+          <span>POCUS</span>
+        </a>
       </nav>
     `;
   }
