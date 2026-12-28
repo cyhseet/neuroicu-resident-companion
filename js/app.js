@@ -119,6 +119,7 @@
           <button type="button" class="nav-btn ${appState.view === 'drugs' ? 'active' : ''}" data-nav="drugs">${svg('pill', 16)}<span class="nav-btn-text">Drugs, BP &amp; Reversal</span></button>
           <button type="button" class="nav-btn ${appState.view === 'toolkit' ? 'active' : ''}" data-nav="toolkit">${svg('stethoscope', 16)}<span class="nav-btn-text">Rounds, Exam &amp; Ref</span></button>
           <button type="button" class="nav-btn ${appState.view === 'quiz' ? 'active' : ''}" data-nav="quiz">${svg('graduation', 16)}<span class="nav-btn-text">On-Call Quiz (${QUIZ.length})</span></button>
+          <a class="nav-btn" href="./cardiac-pocus.html" style="text-decoration:none">${svg('activity', 16)}<span class="nav-btn-text">Cardiac POCUS (draft)</span></a>
 
           <div class="nav-section-label">16 Emergency Protocols</div>
           ${CHAPTERS.map((ch) => `
