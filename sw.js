@@ -1,4 +1,4 @@
-const CACHE_NAME = 'neuroicu-companion-v3';
+const CACHE_NAME = 'neuroicu-companion-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -18,6 +18,11 @@ const ASSETS = [
 
 // POCUS pictures: saved in the background, so a slow download never blocks the app
 const POCUS_IMAGES = [
+  './img/pocus/clip-plax.webp',
+  './img/pocus/clip-psax.webp',
+  './img/pocus/clip-a4c.webp',
+  './img/pocus/clip-sc.webp',
+  './img/pocus/clip-ivc.webp',
   './img/pocus/dsign.webp',
   './img/pocus/eff-a4c.webp',
   './img/pocus/eff-sc.webp',
