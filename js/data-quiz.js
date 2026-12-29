@@ -222,7 +222,7 @@ window.NICU_QUIZ = [
       'Order Brain Death apnea test immediately while Propofol is still running'
     ],
     answer: 1,
-    explanation: 'Per TTM-2 (NEJM 2021), strict normothermia with active fever prevention (≤ 37.5°C) yields equivalent survival/outcomes to 33°C hypothermia. Formal neuroprognostication MUST wait until ≥ 72h post-ROSC off confounders and use ≥ 2 concordant multimodal indicators (exam, SSEP N20, cEEG, NSE, MRI).'
+    explanation: 'Per TTM-2 (NEJM 2021), strict normothermia with active fever prevention (≤ 37.5°C) yields equivalent survival/outcomes to 33°C hypothermia. ERC-ESICM 2025: assess at ≥ 72h post-ROSC, off confounders, if not awake with GCS motor < 6. Poor outcome is likely only with ≥ 2 poor-outcome signs (exam, SSEP N20, EEG, NSE, status myoclonus, CT/MRI).'
   },
   {
     id: 'q17',

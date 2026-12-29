@@ -199,7 +199,7 @@ window.NICU_DRUGS = {
     { condition: 'aSAH — Post-Securing Symptomatic DCI', target: 'Induced HTN (MAP 100–115 / SBP 160–180)', agents: 'Norepinephrine', note: 'Titrate stepwise to neurological exam reversal + maintain euvolemia.' },
     { condition: 'Severe TBI (BTF Guidelines)', target: 'SBP ≥ 100 (50–69y) | ≥ 110 (15–49 or ≥ 70y)', agents: '0.9% NaCl + Norepinephrine', note: 'Target CPP 60–70 mmHg once ICP monitored.' },
     { condition: 'Acute Traumatic Spinal Cord Injury', target: 'MAP 85–90 mmHg × 7 days', agents: 'Norepinephrine (or Dopamine if bradycardic)', note: 'Preserves spinal cord perfusion and limits secondary ischemia.' },
-    { condition: 'Post-ROSC / Hypoxic-Ischemic Injury', target: 'MAP ≥ 65–80 mmHg', agents: 'Norepinephrine (± Dobutamine)', note: 'Avoid hypotension during cooling and rewarming vasodilation.' }
+    { condition: 'Post-ROSC / Hypoxic-Ischemic Injury', target: 'MAP > 60–65 mmHg', agents: 'Norepinephrine (± Dobutamine)', note: 'ERC-ESICM 2025. Individualise higher if chronic hypertension or poor perfusion.' }
   ],
 
   reversals: [

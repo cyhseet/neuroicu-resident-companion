@@ -744,14 +744,14 @@ window.NICU_CHAPTERS = [
     domain: 'trauma_postarrest',
     title: 'Hypoxic-Ischemic Brain Injury & Post-Cardiac Arrest (Post-ROSC)',
     shortTitle: 'Post-ROSC & TTM',
-    subtitle: 'TTM-2 strict fever prevention, shivering ladder & ≥72h multimodal prognostication',
+    subtitle: 'Fever prevention, shivering ladder & ≥72h multimodal prognostication (ERC-ESICM 2025)',
     statShortcut: false,
-    summary: 'Comatose post-ROSC survivors suffer ischemia-reperfusion brain injury. Per the TTM-2 trial, rigorous fever prevention (≤ 37.5°C) for at least 72 hours achieves outcomes equivalent to 33°C hypothermia. Formal neuroprognostication must ALWAYS be multimodal and delayed until ≥ 72 hours post-ROSC (and after sedative washout/normothermia).',
+    summary: 'Comatose post-ROSC survivors suffer ischemia-reperfusion brain injury. ERC-ESICM 2025 advises active fever prevention (≤ 37.5°C) for 36–72 hours, not routine hypothermia. In TTM-2, cooling to 33°C gave no better outcome than fever prevention. Formal neuroprognostication must ALWAYS be multimodal and delayed until ≥ 72 hours post-ROSC (and after sedative washout/normothermia).',
     keyTargets: [
-      'Temp ≤ 37.5°C (or 32–36°C) × ≥ 72h',
-      'Rewarm ≤ 0.25°C/hr (if cooled)',
-      'MAP ≥ 65–80 mmHg',
-      'PaO₂ 80–100 | PaCO₂ 35–45 mmHg',
+      'Temp ≤ 37.5°C × 36–72h',
+      'Do not actively rewarm mild hypothermia (32–36°C)',
+      'MAP > 60–65 mmHg',
+      'PaO₂ 75–100 | PaCO₂ 35–45 mmHg',
       'Prognosticate ONLY ≥ 72h Post-ROSC'
     ],
     criticalAlerts: [
@@ -761,34 +761,47 @@ window.NICU_CHAPTERS = [
       },
       {
         title: 'Watch Potassium Shifts During Cooling & Rewarming',
-        text: 'Hypothermia drives intracellular K⁺ shift (hypokalemia); rewarming causes K⁺ efflux and dangerous hyperkalemia! Avoid aggressive K⁺ repletion just prior to rewarming and check K⁺ q6h.'
+        text: 'If a patient is cooled or arrives cold: hypothermia drives intracellular K⁺ shift (hypokalemia); rewarming causes K⁺ efflux and dangerous hyperkalemia! Avoid aggressive K⁺ repletion just prior to rewarming and check K⁺ q6h.'
       }
     ],
     checklist: [
-      { phase: 'Immediate Post-ROSC', action: 'Obtain 12-lead ECG (activate Cath Lab if STEMI/ACS), STAT NCCT Head (exclude primary ICH/SAH precipitant of arrest), and arterial/central access. Avoid dextrose-containing maintenance IVF unless hypoglycemic.', goal: 'Identify reversible cardiac/neurologic cause of arrest' },
-      { phase: 'Temperature Control (TTM)', action: 'Apply feedback cooling device targeting strict normothermia (≤ 37.5°C) OR 33–36°C per protocol × 24h, then controlled rewarming at 0.25°C/hr to 37.0°C; strictly prevent fever (> 37.5°C) through ≥ 72h.', goal: 'Eliminate fever-driven secondary neuronal death' },
-      { phase: 'Shivering Ladder (BSAS)', action: 'Monitor Bedside Shivering Assessment Scale: Step 1 Acetaminophen 650 mg q4–6h + skin counter-warming (towels/gloves); Step 2 Buspirone 30 mg q8h + IV Magnesium (target 1.2–1.6 mmol/L); Step 3 Dexmedetomidine/Propofol/Fentanyl/Meperidine; Step 4 NMB (Cisatracurium, check TOF).', goal: 'Prevent shivering-induced metabolic surge & hyperthermia' },
-      { phase: 'Ventilation & Hemodynamics', action: 'Avoid hyperoxia (titrate FiO₂ to PaO₂ 80–100 mmHg / SpO₂ 94–98%) and hypocapnia (PaCO₂ 35–45 mmHg). Maintain MAP ≥ 65–80 mmHg with Norepinephrine (± Dobutamine for post-arrest myocardial stunning).', goal: 'Optimize cerebral O₂ delivery without reperfusion toxicity' },
-      { phase: 'cEEG & Myoclonus', action: 'Apply cEEG within 2–4h to detect non-convulsive seizures or post-anoxic status myoclonus (note exact onset time from ROSC; treat electrographic seizures with Levetiracetam/Valproate/Propofol).', goal: 'Detect & treat post-anoxic seizures' },
-      { phase: 'Multimodal Prognostication (≥ 72h)', action: 'At ≥ 72h post-ROSC (off sedatives/NMBs, normothermic): integrate (1) Pupillary/corneal exam (NPi), (2) cEEG pattern (Highly Malignant vs. Benign), (3) Bilateral median nerve SSEP (N20), (4) Serum NSE at 48–72h (> 60–80 mcg/L, ensure no hemolysis), (5) MRI DWI/CT gray-white loss.', goal: 'Accurate, ethical, multimodal prognostication (≥ 2 concordant poor indicators)' }
+      { phase: 'Immediate Post-ROSC', action: 'Obtain 12-lead ECG. Activate Cath Lab if ST elevation or high suspicion of coronary occlusion; otherwise angiography can be delayed. STAT NCCT Head (exclude primary ICH/SAH), consider whole-body CT for a non-coronary cause, and arterial/central access. Avoid dextrose-containing maintenance IVF unless hypoglycemic.', goal: 'Identify reversible cardiac/neurologic cause of arrest' },
+      { phase: 'Temperature Control', action: 'Actively prevent fever: keep core temperature ≤ 37.5°C for 36–72h while comatose, with a feedback cooling device if needed. No routine hypothermia. Do not actively rewarm mild hypothermia (32–36°C). No routine prehospital cold IV fluid boluses.', goal: 'Eliminate fever-driven secondary neuronal death' },
+      { phase: 'Shivering Ladder (BSAS)', action: 'Monitor Bedside Shivering Assessment Scale: Step 1 Acetaminophen 650 mg q4–6h + skin counter-warming (towels/gloves); Step 2 Buspirone 30 mg q8h + IV Magnesium (target 1.2–1.6 mmol/L); Step 3 Dexmedetomidine/Propofol/Fentanyl/Meperidine; Step 4 NMB only as a last resort, not routinely (Cisatracurium, check TOF).', goal: 'Prevent shivering-induced metabolic surge & hyperthermia' },
+      { phase: 'Ventilation & Hemodynamics', action: 'Avoid hyperoxia (titrate FiO₂ to PaO₂ 75–100 mmHg / SpO₂ 94–98%) and hypocapnia (PaCO₂ 35–45 mmHg). Maintain MAP > 60–65 mmHg (individualise higher if chronic hypertension or poor perfusion) with Norepinephrine (± Dobutamine for post-arrest myocardial stunning).', goal: 'Optimize cerebral O₂ delivery without reperfusion toxicity' },
+      { phase: 'cEEG & Myoclonus', action: 'Apply cEEG within 2–4h to detect non-convulsive seizures or post-anoxic status myoclonus (note exact onset time from ROSC; treat electrographic seizures with Levetiracetam or Valproate first, alongside sedatives). No seizure prophylaxis. If myoclonus with a benign EEG background, consider a wake-up trial days after arrest.', goal: 'Detect & treat post-anoxic seizures' },
+      { phase: 'Multimodal Prognostication (≥ 72h)', action: 'At ≥ 72h post-ROSC, if not awake and GCS motor < 6 (2021 used ≤ 3), off sedatives/NMBs and normothermic: integrate (1) Pupillary/corneal exam (NPi), (2) cEEG pattern (Highly Malignant vs. Benign), (3) Bilateral median nerve SSEP (N20), (4) Serum NSE at 48h and/or 72h (> 60 mcg/L, ensure no hemolysis), (5) status myoclonus ≤ 72h, (6) MRI DWI/CT gray-white loss. Repeat CT at 72–96h if the first was normal.', goal: 'Accurate, ethical, multimodal prognostication (≥ 2 concordant poor indicators)' }
     ],
     flowchart: {
       title: 'Post-ROSC Neuro-ICU & Multimodal Prognostication Pathway',
       steps: [
-        { step: 'Step 1', condition: 'Comatose Patient Post-ROSC', action: '12-lead ECG (PCI if STEMI) + STAT NCCT Head (rule out ICH/SAH) + Start TTM (strict normothermia ≤ 37.5°C or 33–36°C).' },
-        { step: 'Step 2', condition: '0–72 Hours Stabilization', action: 'MAP ≥ 65–80, PaO₂ 80–100, PaCO₂ 35–45, glucose {{4.4–10.0 mmol/L|80–180 mg/dL}}, treat shivering via ladder, apply cEEG for seizures/myoclonus.' },
-        { step: 'Step 3', condition: 'Rewarming & Fever Prevention', action: 'If cooled, rewarm slowly at 0.25°C/hr (monitor K⁺ & hypotension); maintain strict fever prevention ≤ 37.5°C through ≥ 72h.' },
-        { step: 'Step 4', condition: '≥ 72 Hours Post-ROSC (Sedatives Cleared & Normothermic)', action: 'Awake/following? → Good prognosis. No brainstem reflexes at all? → Evaluate Brain Death (Ch 16). Comatose with some reflexes? → Multimodal panel (Exam + SSEP N20 + cEEG + NSE + MRI); ≥ 2 concordant poor findings = poor prognosis.' }
+        { step: 'Step 1', condition: 'Comatose Patient Post-ROSC', action: '12-lead ECG (PCI if STEMI) + STAT NCCT Head (rule out ICH/SAH) + start fever prevention (≤ 37.5°C).' },
+        { step: 'Step 2', condition: '0–72 Hours Stabilization', action: 'MAP > 60–65, PaO₂ 75–100, PaCO₂ 35–45, glucose {{4.4–10.0 mmol/L|80–180 mg/dL}}, treat shivering via ladder, apply cEEG for seizures/myoclonus.' },
+        { step: 'Step 3', condition: 'Fever Prevention', action: 'Keep ≤ 37.5°C for 36–72h while comatose. Do not actively rewarm mild hypothermia (32–36°C). If your unit did cool the patient, rewarm slowly and monitor K⁺ & hypotension.' },
+        { step: 'Step 4', condition: '≥ 72 Hours Post-ROSC (Sedatives Cleared & Normothermic)', action: 'Awake/following? → Good prognosis. No brainstem reflexes at all? → Evaluate Brain Death (Ch 16). Not awake, GCS motor < 6? → Multimodal panel (Exam + SSEP N20 + cEEG + NSE + myoclonus + CT/MRI). ≥ 2 poor-outcome signs = poor outcome likely. Otherwise look for favourable signs; if unclear or conflicting = indeterminate, keep observing and re-evaluate.'
+        },
+        { step: 'Step 5', condition: 'Treatment Decisions', action: 'Decide on life-sustaining treatment separately from the neurological prognosis. Consider age, comorbidity, organ function and patient preferences; give the family time; consider organ donation.' }
       ]
     },
     protocols: [
       {
-        heading: 'Poor Neuroprognostic Indicators (≥ 72h Post-ROSC, Require ≥ 2 Concordant)',
+        heading: 'Poor-Outcome Signs (ERC-ESICM 2025: ≥ 2 Needed, Concluded at ≥ 72h)',
         bullets: [
           'Clinical Exam: Bilaterally absent pupillary light reflexes (NPi = 0) and corneal reflexes at ≥ 72h without residual sedation/paralytics.',
-          'SSEP: Bilaterally absent cortical N20 waves on median nerve somatosensory evoked potentials (highly specific, robust to sedatives).',
-          'cEEG: Highly malignant pattern (suppressed background < 10 µV with/without continuous periodic discharges, or burst-suppression) or early status myoclonus (< 24h) time-locked with cortical discharges.',
-          'Biomarker & Imaging: High/rising Serum NSE > 60–80 mcg/L at 48–72h (verify non-hemolyzed specimen!) and diffuse anoxic injury on MRI DWI/ADC or marked loss of gray-white differentiation on CT.'
+          'SSEP: Bilaterally absent cortical N20 waves at ≥ 24h (highly specific, robust to sedatives).',
+          'cEEG: Highly malignant pattern at > 24h (suppressed background < 10 µV with/without continuous periodic discharges, or burst-suppression). Absent reactivity alone is not a poor-outcome sign.',
+          'Status Myoclonus: Continuous, generalized, ≥ 30 min, within 72h of ROSC. Record EEG to look for a benign background.',
+          'Biomarker & Imaging: Serum NSE > 60 mcg/L at 48h and/or 72h (verify non-hemolyzed specimen!) and diffuse anoxic injury on MRI DWI/ADC or marked loss of gray-white differentiation on CT.'
+        ]
+      },
+      {
+        heading: 'Favourable Signs (New in ERC-ESICM 2025)',
+        bullets: [
+          'GCS motor 4 or 5 at 72–96h.',
+          'NSE < 17 mcg/L at 24–72h.',
+          'Continuous EEG background without discharges within 72h.',
+          'No diffusion restriction on MRI at days 2–7.',
+          'If favourable and poor signs conflict, treat the outcome as uncertain and keep observing.'
         ]
       }
     ],
@@ -800,7 +813,7 @@ window.NICU_CHAPTERS = [
     ],
     evidence: [
       { trial: 'TTM-2 Trial', citation: 'Dankiewicz et al., NEJM 2021', finding: 'Targeted hypothermia (33°C) did not lower 6-month mortality (50% vs. 48%) or improve functional outcomes compared to targeted normothermia with active fever treatment (≤ 37.5°C).' },
-      { trial: 'AAN / ERC-ESICM Neuroprognostication Guidelines', citation: 'Neurology 2017; Intensive Care Med 2021', finding: 'Mandates waiting ≥ 72h post-ROSC and combining ≥ 2 concordant multimodal tests (exam, SSEP, cEEG, NSE, neuroimaging) before predicting poor outcome.' }
+      { trial: 'ERC-ESICM Post-Resuscitation Care Guidelines 2025', citation: 'Nolan et al., Intensive Care Med 2025;51:2213–2288', finding: 'Assess at ≥ 72h if not awake with GCS motor < 6 (was ≤ 3 in 2021). Poor outcome likely with ≥ 2 poor-outcome signs. Adds favourable signs and an explicit indeterminate group. Fever prevention ≤ 37.5°C for 36–72h; MAP > 60–65 mmHg.' }
     ],
     relatedCalculators: ['gcs_four']
   },
