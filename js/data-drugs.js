@@ -224,11 +224,11 @@ window.NICU_DRUGS = {
       ]
     },
     {
-      agent: 'Apixaban / Rivaroxaban (Factor Xa Inhibitors)',
+      agent: 'Apixaban / Rivaroxaban / Edoxaban (Factor Xa Inhibitors)',
       target: 'Immediate hemostasis (Anti-Xa assay if available)',
       protocol: [
-        'Andexanet alfa (where available/formulary): Low-dose (Apixaban ≤ 5 mg or Rivaroxaban ≤ 10 mg, OR > 8h since last dose): 400 mg IV bolus → 4 mg/min × 120 min. High-dose (> 5 mg Apixaban / > 10 mg Rivaroxaban or unknown within 8h): 800 mg IV bolus → 8 mg/min × 120 min.',
-        'Alternative / Standard widely available regimen: 4-Factor PCC 50 U/kg IV (capped at 100 kg, max 5,000 U; or fixed 2,000–4,000 U per local protocol).',
+        'Consider 4-Factor PCC 50 U/kg IV (capped at 100 kg, max 5,000 U; or fixed 2,000–4,000 U per local protocol), or activated PCC. Evidence is limited and both carry thrombotic risk.',
+        'Andexanet alfa is no longer advised here: it left the US market in December 2025 over thrombotic safety concerns, and the 2026 AHA/ASA ICH guideline does not include it. ANNEXA-I found better hemostasis but more thrombotic events. If it is still stocked locally, discuss with Hematology first.',
         'If ingestion < 2–6 hours ago: consider Activated Charcoal 50 g PO/NG. Do NOT give FFP.'
       ]
     },

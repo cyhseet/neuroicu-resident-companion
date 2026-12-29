@@ -356,7 +356,7 @@ window.NICU_CHAPTERS = [
     checklist: [
       { phase: 'Primary CABs & Imaging', action: 'Protect airway (intubate if GCS ≤ 8); review STAT NCCT Head; calculate hematoma volume (ABC/2) and ICH Score (0–6); obtain CTA Head/Neck to detect Spot Sign, AVM, or aneurysm.', goal: 'Quantify severity & identify active expansion/vascular source' },
       { phase: 'Smooth BP Lowering', action: 'Start IV Nicardipine (5–15 mg/hr) or Clevidipine (1–21 mg/hr) immediately; place radial arterial line; target SBP 130–150 mmHg within 1h while avoiding drops > 60 mmHg or SBP < 120.', goal: 'Prevent early hematoma expansion' },
-      { phase: 'STAT Coagulopathy Reversal', action: 'Warfarin: 4F-PCC 25–50 U/kg + Vit K 10 mg IV. Dabigatran: Idarucizumab 5 g IV. Apixaban/Rivaroxaban: Andexanet alfa or 4F-PCC 50 U/kg. Heparin: Protamine.', goal: 'Achieve hemostasis / INR < 1.3 within 30 minutes' },
+      { phase: 'STAT Coagulopathy Reversal', action: 'Warfarin: 4F-PCC 25–50 U/kg + Vit K 10 mg IV. Dabigatran: Idarucizumab 5 g IV. Apixaban/Rivaroxaban/Edoxaban: consider 4F-PCC 50 U/kg (per local protocol). Heparin: Protamine.', goal: 'Achieve hemostasis / INR < 1.3 within 30 minutes' },
       { phase: 'Neurosurgical Triage', action: 'STAT Neurosurgery consult for: (1) Cerebellar ICH > 3 cm, brainstem compression, or hydrocephalus; (2) IVH/hydrocephalus needing EVD; (3) Lobar ICH (30–80 mL) eligible for early Minimally Invasive Parafascicular Surgery (< 24h per ENRICH).', goal: 'Prevent brainstem herniation & improve lobar outcomes' },
       { phase: 'ICU Supportive Bundle', action: 'Repeat NCCT at 6h & 24h (or sooner if neuro decline). No prophylactic AEDs (treat clinical/EEG seizures only). Mechanical SCDs on admission; start chemical DVT ppx after 24–48h once CT stability confirmed.', goal: 'Prevent secondary complications & rebleeding' }
     ],
@@ -365,7 +365,7 @@ window.NICU_CHAPTERS = [
       steps: [
         { step: 'Step 1', condition: 'NCCT Confirms Spontaneous ICH', action: 'Calculate ICH Volume (ABC/2) & ICH Score (avoid early self-fulfilling nihilism). Obtain STAT CTA Head/Neck for Spot Sign / AVM / Aneurysm.' },
         { step: 'Step 2', condition: 'Immediate Smooth BP Lowering', action: 'Start Nicardipine (5–15 mg/hr) or Clevidipine infusion → Target SBP 130–150 mmHg (AVOID < 120 mmHg). Place arterial line.' },
-        { step: 'Step 3', condition: 'Active Anticoagulant Use?', action: 'Warfarin → 4F-PCC (25–50 U/kg) + Vit K 10 mg IV. Dabigatran → Idarucizumab 5 g IV. Factor Xa inhibitor → Andexanet alfa or 4F-PCC 50 U/kg. UFH → Protamine. (NO routine platelets for antiplatelets!)' },
+        { step: 'Step 3', condition: 'Active Anticoagulant Use?', action: 'Warfarin → 4F-PCC (25–50 U/kg) + Vit K 10 mg IV. Dabigatran → Idarucizumab 5 g IV. Factor Xa inhibitor → consider 4F-PCC 50 U/kg (per local protocol). UFH → Protamine. (NO routine platelets for antiplatelets!)' },
         { step: 'Step 4', condition: 'Surgical / EVD Indications?', action: 'Cerebellar > 3 cm or brainstem compression → STAT open evacuation. Hydrocephalus/IVH → STAT EVD. Lobar 30–80 mL (< 24h) → Consult for early minimally invasive evacuation (ENRICH).' }
       ]
     },
