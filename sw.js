@@ -1,8 +1,11 @@
-const CACHE_NAME = 'neuroicu-companion-v4';
+const CACHE_NAME = 'neuroicu-companion-v5';
 const ASSETS = [
   './',
   './index.html',
   './cardiac-pocus.html',
+  './prognosticator.html',
+  './css/prognosticator.css',
+  './js/prognosticator-icons.js',
   './manifest.json',
   './icon.svg',
   './css/styles.css',

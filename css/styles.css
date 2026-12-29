@@ -1050,3 +1050,7 @@ p { margin: 0; }
   .hero-banner h1 { font-size: 1.25rem; }
   .topbar { padding: 0 0.7rem; }
 }
+
+@media (max-width: 380px) {
+  .bnav-btn { font-size: 0.6rem; }
+}

@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NeuroICU Prognosticator — Bedside Rounds & Pathway Suite</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./css/prognosticator.css" />
+  <script src="./js/prognosticator-icons.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .seg-btn {
+      transition: all 0.14s ease;
+    }
+    .seg-btn[data-active="true"] {
+      background-color: #0f2942;
+      color: #ffffff;
+      border-color: #0f2942;
+      box-shadow: 0 1px 2px rgba(15, 41, 66, 0.2);
+    }
+    .seg-btn[data-active="false"] {
+      background-color: #ffffff;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+    .seg-btn[data-active="false"]:hover {
+      background-color: #f1f5f9;
+      border-color: #94a3b8;
+    }
+    .nav-tab[data-active="true"] {
+      background-color: #ffffff;
+      color: #0f2942;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+    .nav-tab[data-active="false"] {
+      color: #cbd5e1;
+    }
+    .nav-tab[data-active="false"]:hover {
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+    .sub-tab[data-active="true"] {
+      background-color: #e0f2fe;
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+    .sub-tab[data-active="false"] {
+      background-color: #ffffff;
+      color: #475569;
+      border-color: #e2e8f0;
+    }
+    .sub-tab[data-active="false"]:hover {
+      background-color: #f8fafc;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <aside aria-label="Draft notice" class="bg-rose-50 border-b border-rose-200">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 text-xs text-rose-900 leading-snug">
+      <a href="./index.html" class="inline-block font-semibold underline mr-2 py-1">&larr; NeuroICU Resident Companion</a>
+      <strong>Draft, under review.</strong> For clinician education only. Do not limit or withdraw treatment on a score alone. Confirm each score against its source and follow local protocols.
+    </div>
+  </aside>
+
+  <!-- Top Clinical Header -->
+  <header class="bg-[#0f2942] text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6">
+      <div class="flex items-center justify-between gap-3 py-3 border-b border-white/10">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center shrink-0">
+            <i data-lucide="brain" class="w-4.5 h-4.5 text-sky-300"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-semibold tracking-tight truncate">NeuroICU Prognosticator</h1>
+            <p class="text-[11px] text-slate-300 truncate">Bedside Rounds &amp; Pathway Suite · No patient data stored</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-copy-summary" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-medium text-white transition">
+            <i data-lucide="clipboard-copy" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Copy Rounds Summary</span>
+            <span class="sm:hidden">Copy</span>
+          </button>
+          <button id="btn-reset-module" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-slate-100 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Module Navigation Bar -->
+      <nav id="module-nav" class="flex items-center gap-1.5 py-2 overflow-x-auto no-scrollbar" aria-label="Clinical Modules">
+        <!-- Populated by JS -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- Clinical Guardrail Strip -->
+  <div class="bg-amber-50 border-b border-amber-200/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex items-center gap-2 text-xs text-amber-900">
+      <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
+      <p class="leading-snug">
+        <strong>Clinical Guardrail:</strong> Population models support—never replace—multimodal neurological assessment. Guard against self-fulfilling prophecy (early WLST bias) and exclude sedation/metabolic confounders.
+      </p>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main id="app-root" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+    <!-- Rendered dynamically by JS -->
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-slate-900 text-white text-xs font-medium px-3.5 py-2.5 rounded-lg shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg">Copied to clipboard</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const MODULES = [
+        { id: 'ich', label: 'ICH', full: 'Intracerebral Hemorrhage', icon: 'droplet' },
+        { id: 'sah', label: 'aSAH', full: 'Subarachnoid Hemorrhage', icon: 'activity' },
+        { id: 'hie', label: 'Post-Arrest HIE', full: 'Post-Cardiac Arrest HIE', icon: 'heart-pulse' },
+        { id: 'tbi_ais', label: 'TBI & AIS', full: 'Severe TBI & Acute Ischemic Stroke', icon: 'scan-line' },
+        { id: 'se_gbs', label: 'SE & GBS', full: 'Status Epilepticus & GBS', icon: 'zap' },
+        { id: 'airway', label: 'Airway', full: 'Intubation & Extubation Criteria', icon: 'wind' }
+      ];
+
+      function getDefaultState() {
+        return {
+          activeModule: 'ich',
+          ich: {
+            age: 68,
+            gcs: 10,
+            nihss: 16,
+            volume: 35,
+            location: 'deep', // 'lobar' | 'deep' | 'infratentorial'
+            ivh: true,
+            oac: false,
+            cogImpair: false,
+            checks: {
+              bp: false,
+              oacRev: false,
+              nsg: false,
+              deferWlst: false,
+              repeatCt: false,
+              trajectory: false
+            }
+          },
+          sah: {
+            gcs: 13,
+            motorDeficit: false,
+            huntHess: 3,
+            mFisher: 3,
+            age: 56,
+            htn: true,
+            posteriorCirc: false,
+            largeAneurysm: false,
+            hydrocephalus: true,
+            checks: {
+              secure: false,
+              evdRegrade: false,
+              nimodipine: false,
+              dciMonitor: false,
+              euvolemia: false,
+              shuntEval: false
+            }
+          },
+          hie: {
+            hoursPostRosc: 76,
+            gate72h: false,
+            gateSedation: false,
+            gateMetabolic: false,
+            gateMotor: false,
+            predReflexes: false,
+            predSsep: false,
+            predEeg: false,
+            predNse: false,
+            predMyoclonus: false,
+            predImaging: false,
+            checks: {
+              ttmFever: false,
+              earlyCt: false,
+              eeg24: false,
+              ssep24: false,
+              nse48_72: false,
+              mriDwi: false
+            }
+          },
+          tbi_ais: {
+            subTab: 'tbi', // 'tbi' | 'ais'
+            // TBI IMPACT
+            impactTier: 'extended', // 'core' | 'extended' | 'lab'
+            tbiAge: 45,
+            tbiMotor: 3, // 1=None/Ext(6), 2=AbnFlex(4), 3=NormFlex(2), 4=Loc/Obeys(0), 5=Untestable(3)
+            tbiPupils: 'both', // 'both'(0) | 'one'(2) | 'none'(4)
+            tbiHypoxia: false,
+            tbiHypotension: false,
+            tbiMarshall: 'II', // 'I'(-2) | 'II'(0) | 'III_IV'(2) | 'V_VI'(2)
+            tbiTsah: true,
+            tbiEdh: false,
+            tbiGlucose: 8.5,
+            tbiHb: 12.2,
+            tbiChecks: {
+              abcInsults: false,
+              icpCpp: false,
+              deferEarlyWlst: false,
+              mriComa: false
+            },
+            // AIS ASTRAL + Malignant MCA
+            aisAge: 64,
+            aisNihss: 18,
+            aisDelayOver3h: true,
+            aisVisualField: true,
+            aisGlucoseAbnormal: true,
+            aisReducedLoc: true,
+            mcaOnsetUnder48h: true,
+            mcaOver50Pct: true,
+            mcaDwiLarge: false,
+            mcaDecliningLoc: true,
+            aisChecks: {
+              noWithholdReperf: false,
+              neurosurgEarly: false,
+              osmotherapy: false,
+              goalsDiscussion: false
+            }
+          },
+          se_gbs: {
+            subTab: 'se', // 'se' | 'gbs'
+            // Status Epilepticus
+            seLoc: 'stupor', // 'awake'(0) | 'stupor'(1)
+            seType: 'convulsive', // 'focal'(0) | 'convulsive'(1) | 'ncse_coma'(2)
+            seAge: 67,
+            sePriorHistory: false,
+            emseEtiology: 26, // points from Leitinger 2015 table
+            emseCci: 2, // Charlson Comorbidity Index (x10)
+            emseEeg: 40, // 0, 40 (LPDs/GPDs/ASIDs), 60 (spontaneous BS)
+            seChecks: {
+              firstSecondLine: false,
+              ceeg: false,
+              etiologyWorkup: false,
+              avoidEarlyWlst: false
+            },
+            // GBS
+            gbsAge: 52,
+            gbsDaysToAdm: '4_7', // '>7'(0) | '4_7'(1) | '<=3'(2)
+            gbsFacialBulbar: true,
+            gbsDiarrhea: true,
+            gbsMrc: 36,
+            megosTime: 'admission', // 'admission' | 'day7'
+            gbsChecks: {
+              ivigPlex: false,
+              serialFvc: false,
+              dysautonomia: false,
+              dvtProph: false
+            }
+          },
+          airway: {
+            subTab: 'extub', // 'intub' | 'extub' | 'trach'
+            // Intubation
+            intubGcs8: false,
+            intubBulbar: false,
+            intubIcp: false,
+            intubRse: false,
+            intubFvc: 24,
+            intubMip: -38,
+            intubMep: 48,
+            intubDrop30: false,
+            // Extubation (VISAGE + SBT)
+            visAgeUnder40: false,
+            visPursuit: true,
+            visSwallow: true,
+            visGcsOver10: true,
+            sbtPassed: false,
+            sbtCuffLeak: false,
+            sbtSecretions: false,
+            sbtCough: false,
+            sbtStableIcp: false,
+            // SETscore (15 items)
+            setDysphagia: true,
+            setAspiration: false,
+            setGcsUnder10: true,
+            setBrainstem: false,
+            setCerebellar: false,
+            setMcaLarge: false,
+            setIchOver25: true,
+            setDiffuse: false,
+            setHydrocephalus: true,
+            setNeurosurg: false,
+            setRespDisease: false,
+            setPfUnder150: false,
+            setApacheOver20: false,
+            setLisOver1: false,
+            setSepsis: false
+          }
+        };
+      }
+
+      let state = getDefaultState();
+      let toastTimer = null;
+      const confirmed = {};
+      function viewKey() {
+        const m = state.activeModule;
+        return m + ':' + (state[m].subTab || '');
+      }
+      function renderExampleNotice() {
+        if (confirmed[viewKey()]) return '';
+        return `<div class="mb-4 p-3 rounded-xl border border-amber-300 bg-amber-50 text-sm text-amber-900 flex flex-wrap items-center justify-between gap-3">
+          <p class="flex-1 min-w-[220px]"><strong>Example patient.</strong> These fields start with made-up values. Check every one before you use a result.</p>
+          <button type="button" data-confirm-fields class="px-3.5 py-2.5 rounded-lg bg-amber-900 text-white text-xs font-semibold">I have checked every field</button>
+        </div>`;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        const msgEl = document.getElementById('toast-msg');
+        if (!el || !msgEl) return;
+        msgEl.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-2');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2200);
+      }
+
+      function clampNum(val, min, max, fallback) {
+        const n = Number(val);
+        if (Number.isNaN(n)) return fallback;
+        return Math.max(min, Math.min(max, n));
+      }
+
+      function logisticPct(lp) {
+        const p = 1 / (1 + Math.exp(-lp));
+        return Math.round(p * 100);
+      }
+
+      // ===================== CALCULATORS =====================
+
+      function calcICH(d) {
+        // Original ICH Score (Hemphill 2001)
+        let ich = 0;
+        if (d.gcs <= 4) ich += 2;
+        else if (d.gcs <= 12) ich += 1;
+        if (d.volume >= 30) ich += 1;
+        if (d.ivh) ich += 1;
+        if (d.location === 'infratentorial') ich += 1;
+        if (d.age >= 80) ich += 1;
+        const ichMortMap = { 0: '0%', 1: '13%', 2: '26%', 3: '72%', 4: '97%', 5: '100%', 6: '100%' };
+
+        // FUNC Score (Rost 2008)
+        let func = 0;
+        if (d.volume < 30) func += 4;
+        else if (d.volume <= 60) func += 2;
+        if (d.age < 70) func += 2;
+        else if (d.age <= 79) func += 1;
+        if (d.location === 'lobar') func += 2;
+        else if (d.location === 'deep') func += 1;
+        if (d.gcs >= 9) func += 2;
+        if (!d.cogImpair) func += 1;
+
+        let funcIndepAll = '0%';
+        let funcIndepSurv = '0%';
+        let funcBand = 'Functional independence unlikely';
+        if (func >= 11) { funcIndepAll = '82%'; funcIndepSurv = '95%'; funcBand = 'High likelihood of independence'; }
+        else if (func >= 9) { funcIndepAll = '66%'; funcIndepSurv = '75%'; funcBand = 'Good likelihood of independence'; }
+        else if (func === 8) { funcIndepAll = '42%'; funcIndepSurv = '48%'; funcBand = 'Moderate likelihood of independence'; }
+        else if (func >= 5) { funcIndepAll = '13%'; funcIndepSurv = '29%'; funcBand = 'Low likelihood of independence'; }
+
+        // max-ICH Score (Sembill 2017 / 2021)
+        let maxIch = 0;
+        if (d.age >= 80) maxIch += 3;
+        else if (d.age >= 75) maxIch += 2;
+        else if (d.age >= 70) maxIch += 1;
+
+        if (d.nihss >= 21) maxIch += 3;
+        else if (d.nihss >= 14) maxIch += 2;
+        else if (d.nihss >= 7) maxIch += 1;
+
+        if (d.ivh) maxIch += 1;
+        if (d.oac) maxIch += 1;
+        if (d.location === 'lobar' && d.volume >= 30) maxIch += 1;
+        if (d.location !== 'lobar' && d.volume >= 10) maxIch += 1;
+
+        let maxBand = 'Low-Moderate risk of 12-mo unfavorable outcome (mRS 4–6)';
+        let maxTone = 'emerald';
+        if (maxIch >= 7) { maxBand = 'Very high risk of 12-mo unfavorable outcome even with maximal care'; maxTone = 'rose'; }
+        else if (maxIch >= 4) { maxBand = 'Intermediate-to-high risk; substantial recovery still possible with full support'; maxTone = 'amber'; }
+
+        return {
+          ich,
+          ichMort: ichMortMap[ich] || '100%',
+          func,
+          funcIndepAll,
+          funcIndepSurv,
+          funcBand,
+          maxIch,
+          maxBand,
+          maxTone
+        };
+      }
+
+      function calcSAH(d) {
+        let wfns = 1;
+        if (d.gcs === 15) wfns = 1;
+        else if (d.gcs >= 13) wfns = d.motorDeficit ? 3 : 2;
+        else if (d.gcs >= 7) wfns = 4;
+        else wfns = 5;
+
+        const wfnsRoman = ['', 'I', 'II', 'III', 'IV', 'V'][wfns];
+        const hhRoman = ['', 'I', 'II', 'III', 'IV', 'V'][d.huntHess];
+
+        // VASOGRADE (de Oliveira Manoel, Stroke 2015)
+        let vaso = 'Green';
+        let vasoDesc = 'Low DCI risk (Reference OR 1.0). Early step-down may be feasible if stable.';
+        let vasoTone = 'emerald';
+        if (wfns >= 4) {
+          vaso = 'Red';
+          vasoDesc = 'High DCI risk (OR 3.19, ~3x risk vs Green). Intensive multimodal DCI surveillance required.';
+          vasoTone = 'rose';
+        } else if (d.mFisher >= 3 || wfns === 3) {
+          vaso = 'Yellow';
+          vasoDesc = 'Intermediate DCI risk (OR 1.31 vs Green). Maintain close neuro-checks & TCD surveillance.';
+          vasoTone = 'amber';
+        }
+
+        const sahitFlags = [];
+        if (d.age >= 65) sahitFlags.push('Age ≥ 65 yr');
+        if (wfns >= 4) sahitFlags.push('Poor admission WFNS (IV–V)');
+        if (d.htn) sahitFlags.push('Premorbid hypertension');
+        if (d.posteriorCirc) sahitFlags.push('Posterior circulation aneurysm');
+        if (d.largeAneurysm) sahitFlags.push('Aneurysm > 12 mm');
+        if (d.mFisher >= 3) sahitFlags.push('High clot burden (mFisher 3–4)');
+
+        return { wfns, wfnsRoman, hhRoman, vaso, vasoDesc, vasoTone, sahitFlags };
+      }
+
+      function calcHIE(d) {
+        const missingGates = [];
+        if (!d.gate72h || d.hoursPostRosc < 72) missingGates.push('≥ 72h post-ROSC & normothermic');
+        if (!d.gateSedation) missingGates.push('Sedation / opioids / NMBs excluded');
+        if (!d.gateMetabolic) missingGates.push('Metabolic / shock confounders excluded');
+        if (!d.gateMotor) missingGates.push('Not awake, GCS motor < 6');
+
+        const gatePassed = missingGates.length === 0;
+        const predictors = [
+          d.predReflexes,
+          d.predSsep,
+          d.predEeg,
+          d.predNse,
+          d.predMyoclonus,
+          d.predImaging
+        ];
+        const count = predictors.filter(Boolean).length;
+
+        let verdict = 'WAIT — Entry Gate Not Met';
+        let detail = 'Do not perform formal neuroprognostication yet. Complete all mandatory entry & confounder checks first.';
+        let tone = 'amber';
+
+        if (gatePassed) {
+          if (count >= 2) {
+            verdict = 'Poor Neurological Outcome Very Likely';
+            detail = `${count} of 6 ERC-ESICM 2025 predictors present with confounders excluded (threshold ≥ 2). Check that findings agree. If any favourable sign is present, treat as uncertain and keep observing.`;
+            tone = 'rose';
+          } else {
+            verdict = 'Indeterminate Prognosis — Continue Observation';
+            detail = `Only ${count} of 6 ERC-ESICM 2025 predictors met (< 2 required). Reassess serially; consider repeat EEG, MRI DWI, and late awakening. Repeat CT at 72–96h if the first CT was normal.`;
+            tone = 'sky';
+          }
+        }
+        return { gatePassed, missingGates, count, verdict, detail, tone };
+      }
+
+      function calcIMPACT(d) {
+        // Steyerberg et al., PLoS Med 2008 exact integer points
+        let agePts = 0;
+        if (d.tbiAge >= 70) agePts = 5;
+        else if (d.tbiAge >= 60) agePts = 4;
+        else if (d.tbiAge >= 50) agePts = 3;
+        else if (d.tbiAge >= 40) agePts = 2;
+        else if (d.tbiAge >= 30) agePts = 1;
+
+        const motorMap = { 1: 6, 2: 4, 3: 2, 4: 0, 5: 3 };
+        const motorPts = motorMap[d.tbiMotor] ?? 2;
+
+        const pupilMap = { both: 0, one: 2, none: 4 };
+        const pupilPts = pupilMap[d.tbiPupils] ?? 0;
+
+        const coreSum = agePts + motorPts + pupilPts;
+
+        // Extended CT + secondary insults
+        let ctPts = 0;
+        if (d.tbiHypoxia) ctPts += 1;
+        if (d.tbiHypotension) ctPts += 2;
+        if (d.tbiMarshall === 'I') ctPts -= 2;
+        else if (d.tbiMarshall === 'III_IV' || d.tbiMarshall === 'V_VI') ctPts += 2;
+        if (d.tbiTsah) ctPts += 2;
+        if (d.tbiEdh) ctPts -= 2;
+
+        const extSum = coreSum + ctPts;
+
+        // Lab points
+        let labPts = 0;
+        if (d.tbiGlucose >= 15) labPts += 4;
+        else if (d.tbiGlucose >= 12) labPts += 3;
+        else if (d.tbiGlucose >= 9) labPts += 2;
+        else if (d.tbiGlucose >= 6) labPts += 1;
+
+        if (d.tbiHb < 9) labPts += 3;
+        else if (d.tbiHb < 12) labPts += 2;
+        else if (d.tbiHb < 15) labPts += 1;
+
+        const labSum = extSum + labPts;
+
+        // Exact Steyerberg 2008 LPs
+        const coreMort = logisticPct(-2.55 + 0.275 * coreSum);
+        const coreUnfav = logisticPct(-1.62 + 0.299 * coreSum);
+        const extMort = logisticPct(-2.98 + 0.256 * extSum);
+        const extUnfav = logisticPct(-2.10 + 0.276 * extSum);
+        const labMort = logisticPct(-3.42 + 0.216 * labSum);
+        const labUnfav = logisticPct(-2.82 + 0.257 * labSum);
+
+        let activeSum = extSum, activeMort = extMort, activeUnfav = extUnfav;
+        if (d.impactTier === 'core') { activeSum = coreSum; activeMort = coreMort; activeUnfav = coreUnfav; }
+        else if (d.impactTier === 'lab') { activeSum = labSum; activeMort = labMort; activeUnfav = labUnfav; }
+
+        return { coreSum, extSum, labSum, activeSum, activeMort, activeUnfav };
+      }
+
+      function calcAIS(d) {
+        // ASTRAL (Ntaios, Neurology 2012)
+        const agePts = Math.floor(d.aisAge / 5);
+        const nihssPts = d.aisNihss;
+        const delayPts = d.aisDelayOver3h ? 2 : 0;
+        const vfPts = d.aisVisualField ? 2 : 0;
+        const glucPts = d.aisGlucoseAbnormal ? 1 : 0;
+        const locPts = d.aisReducedLoc ? 3 : 0;
+        const astral = agePts + nihssPts + delayPts + vfPts + glucPts + locPts;
+
+        const astralHigh = astral >= 31;
+
+        // Malignant MCA criteria count
+        const mcaTriggers = [
+          d.mcaOver50Pct,
+          d.mcaDwiLarge,
+          d.aisNihss >= 16,
+          d.mcaDecliningLoc
+        ].filter(Boolean).length;
+
+        const isYoungMca = d.aisAge <= 60;
+        let dhcNote = '';
+        if (mcaTriggers >= 2 && d.mcaOnsetUnder48h) {
+          dhcNote = isYoungMca
+            ? 'Meets malignant MCA DHC window (≤60y, <48h): pooled DECIMAL/DESTINY/HAMLET reduced mortality 71% → 22% (NNT = 2); discuss surgical decompression urgently.'
+            : 'Meets malignant MCA criteria (>60y, <48h): DESTINY II reduced mortality 70% → 33%, with survival without severe disability (mRS 0–4) 38% vs 18%, but almost no survivors reached mRS ≤3. Align strictly with patient values.';
+        } else if (mcaTriggers >= 2 && !d.mcaOnsetUnder48h) {
+          dhcNote = 'High malignant edema risk, but >48h from onset: trial benefit diminishes substantially beyond 48–96h; individualized neurosurgical review.';
+        } else {
+          dhcNote = 'Does not currently meet full malignant MCA radiographic/clinical triggers; monitor closely for edema peak at 24–72h.';
+        }
+
+        return { astral, astralHigh, mcaTriggers, isYoungMca, dhcNote };
+      }
+
+      function calcSE(d) {
+        // STESS (Rossetti 2006)
+        let stess = 0;
+        if (d.seLoc === 'stupor') stess += 1;
+        if (d.seType === 'convulsive') stess += 1;
+        else if (d.seType === 'ncse_coma') stess += 2;
+        if (d.seAge >= 65) stess += 2;
+        if (!d.sePriorHistory) stess += 1;
+
+        // EMSE-EACE (Leitinger 2015)
+        let emseAge = 1;
+        if (d.seAge > 80) emseAge = 10;
+        else if (d.seAge >= 71) emseAge = 8;
+        else if (d.seAge >= 61) emseAge = 7;
+        else if (d.seAge >= 51) emseAge = 5;
+        else if (d.seAge >= 41) emseAge = 3;
+        else if (d.seAge >= 31) emseAge = 2;
+
+        const emse = Number(d.emseEtiology) + emseAge + (d.emseCci * 10) + Number(d.emseEeg);
+
+        return {
+          stess,
+          stessFavorable: stess <= 2,
+          emse,
+          emseHigh: emse >= 64
+        };
+      }
+
+      function calcGBS(d) {
+        // EGRIS (Walgaard 2010)
+        let egris = 0;
+        if (d.gbsDaysToAdm === '4_7') egris += 1;
+        else if (d.gbsDaysToAdm === '<=3') egris += 2;
+        if (d.gbsFacialBulbar) egris += 1;
+        if (d.gbsMrc <= 20) egris += 4;
+        else if (d.gbsMrc <= 30) egris += 3;
+        else if (d.gbsMrc <= 40) egris += 2;
+        else if (d.gbsMrc <= 50) egris += 1;
+
+        let egrisTier = 'Low Risk (1–4% MV within 1 wk)';
+        let egrisTone = 'emerald';
+        if (egris >= 5) { egrisTier = 'High Risk (41–65%+ MV within 1 wk) — ICU & elective airway prep'; egrisTone = 'rose'; }
+        else if (egris >= 3) { egrisTier = 'Intermediate Risk (12–24% MV within 1 wk) — Close FVC/NIF monitoring'; egrisTone = 'amber'; }
+
+        // mEGOS (Walgaard 2011)
+        let megos = 0;
+        if (d.gbsAge > 60) megos += 2;
+        else if (d.gbsAge >= 41) megos += 1;
+        if (d.gbsDiarrhea) megos += 1;
+
+        const isDay7 = d.megosTime === 'day7';
+        if (d.gbsMrc <= 30) megos += isDay7 ? 9 : 6;
+        else if (d.gbsMrc <= 40) megos += isDay7 ? 6 : 4;
+        else if (d.gbsMrc <= 50) megos += isDay7 ? 3 : 2;
+
+        const megosMax = isDay7 ? 12 : 9;
+        const megosRatio = megos / megosMax;
+        let megosTier = 'Low risk of inability to walk independently at 6 months';
+        let megosTone = 'emerald';
+        if (megosRatio >= 0.72) {
+          megosTier = 'High risk of inability to walk independently at 4 wks, 3 mo & 6 mo';
+          megosTone = 'rose';
+        } else if (megosRatio >= 0.42) {
+          megosTier = 'Moderate risk of delayed independent ambulation; early rehab planning';
+          megosTone = 'amber';
+        }
+
+        return { egris, egrisTier, egrisTone, megos, megosMax, megosTier, megosTone };
+      }
+
+      function calcAirway(d) {
+        // Intubation triggers
+        const intubReasons = [];
+        if (d.intubGcs8) intubReasons.push('GCS ≤ 8 or rapid neurological decline');
+        if (d.intubBulbar) intubReasons.push('Loss of gag/cough or pooling secretions');
+        if (d.intubIcp) intubReasons.push('Refractory ICP / impending herniation');
+        if (d.intubRse) intubReasons.push('Refractory status epilepticus requiring anesthetic infusion');
+        if (d.intubFvc < 20) intubReasons.push(`FVC ${d.intubFvc} mL/kg (< 20 mL/kg rule)`);
+        if (d.intubMip > -30) intubReasons.push(`MIP ${d.intubMip} cmH2O (weaker than −30 cmH2O)`);
+        if (d.intubMep < 40) intubReasons.push(`MEP ${d.intubMep} cmH2O (< 40 cmH2O)`);
+        if (d.intubDrop30) intubReasons.push('> 30% drop in serial FVC or MIP');
+
+        // VISAGE (Asehnoune 2017)
+        const visage = [d.visAgeUnder40, d.visPursuit, d.visSwallow, d.visGcsOver10].filter(Boolean).length;
+        const visageSuccessMap = { 0: '~23%', 1: '~56%', 2: '~70%', 3: '~90%', 4: '~90%' };
+        const sbtChecks = [d.sbtPassed, d.sbtCuffLeak, d.sbtSecretions, d.sbtCough, d.sbtStableIcp];
+        const sbtCount = sbtChecks.filter(Boolean).length;
+        const sbtReady = sbtCount === 5;
+
+        // SETscore (Bösel 2016)
+        let setScore = 0;
+        if (d.setDysphagia) setScore += 4;
+        if (d.setAspiration) setScore += 3;
+        if (d.setGcsUnder10) setScore += 3;
+        if (d.setBrainstem) setScore += 4;
+        if (d.setCerebellar) setScore += 3;
+        if (d.setMcaLarge) setScore += 4;
+        if (d.setIchOver25) setScore += 4;
+        if (d.setDiffuse) setScore += 3;
+        if (d.setHydrocephalus) setScore += 4;
+        if (d.setNeurosurg) setScore += 2;
+        if (d.setRespDisease) setScore += 3;
+        if (d.setPfUnder150) setScore += 2;
+        if (d.setApacheOver20) setScore += 4;
+        if (d.setLisOver1) setScore += 2;
+        if (d.setSepsis) setScore += 3;
+
+        let setTier = 'Low tracheostomy probability (< 8) — Extubation trial feasible if SBT/VISAGE favorable';
+        let setTone = 'emerald';
+        if (setScore >= 10) {
+          setTier = 'High probability of ≥ 2 weeks ventilation (SETPOINT2 cutoff ≥ 10) — Plan tracheostomy discussion';
+          setTone = 'rose';
+        } else if (setScore >= 8) {
+          setTier = 'Prolonged NICU ventilation likely (≥ 8) — Monitor airway trajectory closely';
+          setTone = 'amber';
+        }
+
+        return {
+          intubReasons,
+          visage,
+          visageSuccess: visageSuccessMap[visage],
+          sbtCount,
+          sbtReady,
+          setScore,
+          setTier,
+          setTone
+        };
+      }
+
+      // ===================== UI HELPERS =====================
+
+      function badgeClasses(tone) {
+        if (tone === 'rose') return 'bg-rose-100 text-rose-800 border-rose-200';
+        if (tone === 'amber') return 'bg-amber-100 text-amber-800 border-amber-200';
+        if (tone === 'sky') return 'bg-sky-100 text-sky-800 border-sky-200';
+        return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      }
+
+      function barColor(pct) {
+        if (pct >= 65) return 'bg-rose-500';
+        if (pct >= 35) return 'bg-amber-500';
+        return 'bg-emerald-500';
+      }
+
+      function renderToggleRow(label, sublabel, path, isChecked, ptsText) {
+        return `
+          <label class="flex items-start justify-between gap-3 p-2.5 rounded-lg border ${isChecked ? 'bg-sky-50/70 border-sky-300' : 'bg-white border-slate-200 hover:border-slate-300'} cursor-pointer transition">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <input type="checkbox" data-bind="${path}" ${isChecked ? 'checked' : ''} class="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0f2942] focus:ring-sky-500 shrink-0" />
+              <div class="min-w-0">
+                <div class="text-sm font-medium text-slate-800 leading-snug">${label}</div>
+                ${sublabel ? `<div class="text-xs text-slate-500 mt-0.5">${sublabel}</div>` : ''}
+              </div>
+            </div>
+            ${ptsText ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 shrink-0">${ptsText}</span>` : ''}
+          </label>
+        `;
+      }
+
+      function renderSegmented(label, path, currentVal, options) {
+        return `
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">${label}</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${options.map(opt => `
+                <button type="button" data-seg="${path}" data-val="${opt.val}" data-active="${String(currentVal) === String(opt.val)}"
+                  class="seg-btn px-3 py-1.5 rounded-lg border text-xs font-medium">
+                  ${opt.label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderNumberInput(label, path, val, min, max, step, unit, helper) {
+        return `
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">${label}</label>
+              ${helper ? `<span class="text-[11px] text-slate-400">${helper}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="number" data-num="${path}" data-min="${min}" data-max="${max}" value="${val}" min="${min}" max="${max}" step="${step || 1}"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" />
+              ${unit ? `<span class="text-xs font-medium text-slate-500 shrink-0">${unit}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPathwayChecklist(title, subtitle, items) {
+        const done = items.filter(i => i.checked).length;
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                  <i data-lucide="clock" class="w-4 h-4 text-sky-600"></i>
+                  ${title}
+                </h3>
+                ${subtitle ? `<p class="text-xs text-slate-500 mt-0.5">${subtitle}</p>` : ''}
+              </div>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${done}/${items.length}</span>
+            </div>
+            <div class="space-y-2">
+              ${items.map(item => `
+                <label class="flex items-start gap-2.5 p-2 rounded-lg border ${item.checked ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-50/70 border-slate-200/80'} cursor-pointer transition">
+                  <input type="checkbox" data-bind="${item.path}" ${item.checked ? 'checked' : ''} class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 shrink-0" />
+                  <div class="min-w-0">
+                    <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 mr-1.5">${item.window}</span>
+                    <span class="text-xs ${item.checked ? 'line-through text-slate-500' : 'text-slate-700'} leading-relaxed">${item.text}</span>
+                  </div>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // ===================== MODULE RENDERERS =====================
+
+      function renderICH() {
+        const d = state.ich;
+        const r = calcICH(d);
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Left: Shared Inputs -->
+            <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+              <div class="border-b border-slate-100 pb-3">
+                <h2 class="text-base font-bold text-slate-900">Intracerebral Hemorrhage (ICH) — Unified Inputs</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Enter bedside parameters once to compute Original ICH, FUNC, and max-ICH scores simultaneously.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                ${renderNumberInput('Age', 'ich.age', d.age, 18, 110, 1, 'yrs', '≥80 (+1 ICH, +3 max)')}
+                ${renderNumberInput('Admission GCS', 'ich.gcs', d.gcs, 3, 15, 1, '/ 15', '3–4 (+2), 5–12 (+1)')}
+                ${renderNumberInput('Admission NIHSS', 'ich.nihss', d.nihss, 0, 42, 1, '/ 42', 'For max-ICH')}
+                ${renderNumberInput('Hematoma Volume (ABC/2)', 'ich.volume', d.volume, 0, 250, 1, 'mL', '≥30 mL (+1 ICH)')}
+              </div>
+
+              ${renderSegmented('Hematoma Location', 'ich.location', d.location, [
+                { val: 'lobar', label: 'Lobar (Cortical/Subcortical)' },
+                { val: 'deep', label: 'Deep (BG / Thalamus)' },
+                { val: 'infratentorial', label: 'Infratentorial (Brainstem / Cerebellar)' }
+              ])}
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                ${renderToggleRow('Intraventricular Hemorrhage (IVH)', 'Present on initial CT', 'ich.ivh', d.ivh, '+1 ICH / max')}
+                ${renderToggleRow('Oral Anticoagulation (OAC)', 'VKA or DOAC at onset', 'ich.oac', d.oac, '+1 max-ICH')}
+                ${renderToggleRow('Pre-ICH Cognitive Impairment', 'Baseline dementia / impairment', 'ich.cogImpair', d.cogImpair, '0 vs +1 FUNC')}
+              </div>
+            </div>
+
+            <!-- Right: Scores & Timed Pathway -->
+            <div class="lg:col-span-5 space-y-4">
+              <!-- 3-Score Summary Cards -->
+              <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Prognostic Outputs</h3>
+
+                <!-- Original ICH -->
+                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-semibold text-slate-500">Original ICH Score (Hemphill 2001)</div>
+                      <div class="text-xs text-slate-600 mt-0.5">Historical 30-day mortality: <strong class="text-slate-900">${r.ichMort}</strong></div>
+                    </div>
+                    <div class="text-2xl font-extrabold text-[#0f2942]">${r.ich}<span class="text-xs font-medium text-slate-400">/6</span></div>
+                  </div>
+                  <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200/70 rounded px-2 py-1 mt-2">
+                    Caution: Original cohort had high early WLST rates; avoid using ICH Score alone to limit care in the first 24–48h.
+                  </p>
+                </div>
+
+                <!-- max-ICH -->
+                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-semibold text-slate-500">max-ICH Score (Sembill 2017 / 2021)</div>
+                      <div class="mt-1">
+                        <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded border ${badgeClasses(r.maxTone)}">${r.maxBand}</span>
+                      </div>
+                    </div>
+                    <div class="text-2xl font-extrabold text-[#0f2942] shrink-0">${r.maxIch}<span class="text-xs font-medium text-slate-400">/9</span></div>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-1.5">Derived in maximally treated ICH patients without early care limitations (AUROC 0.81–0.85 for 12-mo mRS 4–6).</p>
+                </div>
+
+                <!-- FUNC -->
+                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-semibold text-slate-500">FUNC Score (Rost 2008 · Higher = Better)</div>
+                      <div class="text-xs text-slate-700 mt-0.5">90-day independence (GOS ≥ 4): <strong>${r.funcIndepAll}</strong> overall (<strong>${r.funcIndepSurv}</strong> of survivors)</div>
+                      <div class="text-[11px] text-slate-500 mt-0.5">${r.funcBand}</div>
+                    </div>
+                    <div class="text-2xl font-extrabold text-sky-700 shrink-0">${r.func}<span class="text-xs font-medium text-slate-400">/11</span></div>
+                  </div>
+                </div>
+              </div>
+
+              ${renderPathwayChecklist('ICH Timed Multimodal Pathway', 'AHA/ASA & NCS Neuroprognostication Guardrails', [
+                { window: '0–6h', text: 'Rapid OAC reversal (4F-PCC / specific agent) & smooth SBP lowering to 130–150 mmHg.', path: 'ich.checks.bp', checked: d.checks.bp },
+                { window: '0–24h', text: 'Neurosurgery consult: EVD for IVH/hydrocephalus, cerebellar ICH ≥ 3 cm, or MIS evacuation candidacy.', path: 'ich.checks.nsg', checked: d.checks.nsg },
+                { window: '24–48h', text: 'Defer new DNR / WLST orders for ≥ 24–48h unless pre-existing advance directive.', path: 'ich.checks.deferWlst', checked: d.checks.deferWlst },
+                { window: '24–48h', text: 'Repeat CT head to assess hematoma expansion, IVH progression, and perihematomal edema.', path: 'ich.checks.repeatCt', checked: d.checks.repeatCt },
+                { window: 'Day 3–7', text: 'Re-evaluate clinical trajectory off sedation; integrate max-ICH + FUNC + premorbid baseline.', path: 'ich.checks.trajectory', checked: d.checks.trajectory }
+              ])}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSAH() {
+        const d = state.sah;
+        const r = calcSAH(d);
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+              <div class="border-b border-slate-100 pb-3">
+                <h2 class="text-base font-bold text-slate-900">Aneurysmal Subarachnoid Hemorrhage (aSAH)</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Computes WFNS, Hunt &amp; Hess, Modified Fisher, VASOGRADE DCI tier, and SAHIT prognostic modifiers.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                ${renderNumberInput('GCS (Post-Resuscitation)', 'sah.gcs', d.gcs, 3, 15, 1, '/ 15', 'Drives WFNS grade')}
+                ${renderNumberInput('Age', 'sah.age', d.age, 18, 105, 1, 'yrs', 'SAHIT modifier')}
+              </div>
+
+              ${renderToggleRow('Focal Motor Deficit Present', 'Relevant when GCS is 13–14 (distinguishes WFNS II vs III)', 'sah.motorDeficit', d.motorDeficit, 'WFNS III')}
+
+              ${renderSegmented('Hunt & Hess Clinical Grade', 'sah.huntHess', d.huntHess, [
+                { val: 1, label: 'I: Mild HA / stiff neck' },
+                { val: 2, label: 'II: Mod-sev HA / CN palsy' },
+                { val: 3, label: 'III: Drowsy / mild focal' },
+                { val: 4, label: 'IV: Stupor / hemiparesis' },
+                { val: 5, label: 'V: Deep coma / moribund' }
+              ])}
+
+              ${renderSegmented('Modified Fisher Scale (CT)', 'sah.mFisher', d.mFisher, [
+                { val: 0, label: '0: No SAH / IVH' },
+                { val: 1, label: '1: Thin SAH, no IVH' },
+                { val: 2, label: '2: Thin SAH + IVH' },
+                { val: 3, label: '3: Thick SAH, no IVH' },
+                { val: 4, label: '4: Thick SAH + IVH' }
+              ])}
+
+              <div class="pt-1">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">SAHIT &amp; Clinical Modifiers</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${renderToggleRow('Acute Hydrocephalus on CT', 'Re-grade WFNS after EVD!', 'sah.hydrocephalus', d.hydrocephalus, 'Reversible')}
+                  ${renderToggleRow('Premorbid Hypertension', 'SAHIT core predictor', 'sah.htn', d.htn, 'SAHIT')}
+                  ${renderToggleRow('Posterior Circulation Aneurysm', 'Higher procedural/outcome risk', 'sah.posteriorCirc', d.posteriorCirc, 'SAHIT')}
+                  ${renderToggleRow('Large Aneurysm (> 12 mm)', 'SAHIT extended factor', 'sah.largeAneurysm', d.largeAneurysm, 'SAHIT')}
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-4">
+              <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">aSAH Grading &amp; DCI Stratification</h3>
+
+                <div class="grid grid-cols-3 gap-2.5">
+                  <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-center">
+                    <div class="text-[11px] font-semibold text-slate-500">WFNS</div>
+                    <div class="text-2xl font-extrabold text-[#0f2942] mt-0.5">${r.wfnsRoman}</div>
+                  </div>
+                  <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-center">
+                    <div class="text-[11px] font-semibold text-slate-500">Hunt &amp; Hess</div>
+                    <div class="text-2xl font-extrabold text-[#0f2942] mt-0.5">${r.hhRoman}</div>
+                  </div>
+                  <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-center">
+                    <div class="text-[11px] font-semibold text-slate-500">mFisher</div>
+                    <div class="text-2xl font-extrabold text-[#0f2942] mt-0.5">${d.mFisher}</div>
+                  </div>
+                </div>
+
+                <!-- VASOGRADE -->
+                <div class="p-3.5 rounded-lg border ${badgeClasses(r.vasoTone)}">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider">VASOGRADE (DCI Risk)</span>
+                    <span class="text-sm font-extrabold">${r.vaso.toUpperCase()}</span>
+                  </div>
+                  <p class="text-xs mt-1 leading-relaxed">${r.vasoDesc}</p>
+                </div>
+
+                ${d.hydrocephalus ? `
+                  <div class="p-2.5 rounded-lg bg-sky-50 border border-sky-200 text-xs text-sky-900">
+                    <strong>EVD Re-Grading Pearl:</strong> Acute hydrocephalus is reversible. Always re-score WFNS after CSF diversion before counseling on poor-grade prognosis.
+                  </div>
+                ` : ''}
+
+                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                  <div class="text-xs font-semibold text-slate-700 mb-1">SAHIT High-Risk Modifiers Present (${r.sahitFlags.length})</div>
+                  ${r.sahitFlags.length
+                    ? `<div class="flex flex-wrap gap-1.5">${r.sahitFlags.map(f => `<span class="text-[11px] px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">${f}</span>`).join('')}</div>`
+                    : `<p class="text-xs text-slate-500">No major SAHIT adverse modifiers selected.</p>`}
+                </div>
+              </div>
+
+              ${renderPathwayChecklist('aSAH Timed Pathway', 'Aneurysm Security & DCI Window', [
+                { window: 'Day 0–1', text: 'Secure ruptured aneurysm < 24h (endovascular coiling vs microsurgical clipping).', path: 'sah.checks.secure', checked: d.checks.secure },
+                { window: 'Day 0–1', text: 'Insert EVD if acute hydrocephalus; re-assess WFNS post-EVD prior to prognostication.', path: 'sah.checks.evdRegrade', checked: d.checks.evdRegrade },
+                { window: 'Day 0–21', text: 'Administer oral/enteral nimodipine 60 mg q4h (adjust to 30 mg q2h if hypotension).', path: 'sah.checks.nimodipine', checked: d.checks.nimodipine },
+                { window: 'Days 3–14', text: 'DCI peak window: frequent neuro-exams, daily TCDs, maintain euvolemia (no prophylactic hypervolemia).', path: 'sah.checks.dciMonitor', checked: d.checks.dciMonitor },
+                { window: 'Days 3–14', text: 'If symptomatic DCI: induced hypertension trial + CTA/CTP & neurointerventional rescue if refractory.', path: 'sah.checks.euvolemia', checked: d.checks.euvolemia },
+                { window: 'Day 14+', text: 'EVD clamp/wean trial vs VP shunt evaluation; early neuro-rehabilitation referral.', path: 'sah.checks.shuntEval', checked: d.checks.shuntEval }
+              ])}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderHIE() {
+        const d = state.hie;
+        const r = calcHIE(d);
+        return `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-7 space-y-4">
+              <!-- Step 1: Mandatory Entry Gate -->
+              <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3.5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div>
+                    <h2 class="text-base font-bold text-slate-900">Step 1: Mandatory Entry Gate &amp; Confounders</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">ERC-ESICM 2025 &amp; NCS: All 4 prerequisites must be satisfied before applying predictors.</p>
+                  </div>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${r.gatePassed ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-amber-100 text-amber-800 border-amber-200'}">
+                    ${r.gatePassed ? 'GATE MET' : 'GATE NOT MET'}
+                  </span>
+                </div>
+
+                <div class="max-w-xs">
+                  ${renderNumberInput('Hours Since ROSC', 'hie.hoursPostRosc', d.hoursPostRosc, 0, 720, 1, 'hrs', 'Must be ≥ 72h')}
+                </div>
+
+                <div class="space-y-2">
+                  ${renderToggleRow('≥ 72 hours post-ROSC and normothermic', 'Normal temperature, fever avoided', 'hie.gate72h', d.gate72h && d.hoursPostRosc >= 72, 'Gate 1')}
+                  ${renderToggleRow('Residual sedation, opioids & NMBs excluded', 'Adequate washout allowing reliable neuro exam', 'hie.gateSedation', d.gateSedation, 'Gate 2')}
+                  ${renderToggleRow('Severe metabolic / shock / hypothermia confounders excluded', 'No profound hypoglycemia, uremia, hepatic encephalopathy, or severe acidemia', 'hie.gateMetabolic', d.gateMetabolic, 'Gate 3')}
+                  ${renderToggleRow('Not awake and not obeying commands: GCS Motor < 6', 'Changed in 2025. The 2021 guideline used motor ≤ 3', 'hie.gateMotor', d.gateMotor, 'Gate 4')}
+                </div>
+              </div>
+
+              <!-- Step 2: 6 Multimodal Predictors -->
+              <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+                <div class="border-b border-slate-100 pb-3">
+                  <h2 class="text-base font-bold text-slate-900">Step 2: ERC-ESICM 2025 Multimodal Predictors</h2>
+                  <p class="text-xs text-slate-500 mt-0.5">Poor outcome is considered very likely only when <strong>≥ 2 predictors</strong> are present after Gate 1–4 are met.</p>
+                </div>
+                <div class="space-y-2">
+                  ${renderToggleRow('Bilaterally absent pupillary AND corneal reflexes (≥ 72h)', 'Or automated quantitative pupillometry NPi = 0 bilaterally', 'hie.predReflexes', d.predReflexes, 'Exam')}
+                  ${renderToggleRow('Bilaterally absent N20 SSEP cortical wave (≥ 24h)', 'Confirm intact peripheral/cervical potentials & low noise', 'hie.predSsep', d.predSsep, 'SSEP')}
+                  ${renderToggleRow('Highly malignant EEG (> 24h)', 'Suppressed background (<10 µV ± periodic discharges) or burst-suppression', 'hie.predEeg', d.predEeg, 'EEG')}
+                  ${renderToggleRow('NSE > 60 µg/L at 48h and/or 72h', 'Ideally rising trend across 24–72h; exclude hemolysis & neuroendocrine tumors', 'hie.predNse', d.predNse, 'Biomarker')}
+                  ${renderToggleRow('Status myoclonus ≤ 72h post-ROSC', 'Continuous generalized myoclonus ≥ 30 min (interpret with EEG to exclude Lance-Adams)', 'hie.predMyoclonus', d.predMyoclonus, 'Clinical')}
+                  ${renderToggleRow('Diffuse & extensive anoxic injury on Brain CT or MRI', 'CT: marked gray-white loss / sulcal effacement; MRI: extensive cortical/deep-gray DWI restriction', 'hie.predImaging', d.predImaging, 'Imaging')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Algorithm Verdict & Timeline -->
+            <div class="lg:col-span-5 space-y-4">
+              <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Multimodal Algorithm Verdict</h3>
+                <div class="p-4 rounded-xl border ${badgeClasses(r.tone)}">
+                  <div class="text-xs font-bold uppercase tracking-wider opacity-80">ERC-ESICM 2025 Output</div>
+                  <div class="text-lg font-extrabold mt-1">${r.verdict}</div>
+                  <p class="text-xs mt-1.5 leading-relaxed">${r.detail}</p>
+                </div>
+
+                ${!r.gatePassed ? `
+                  <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                    <div class="text-xs font-semibold text-slate-700 mb-1.5">Pending Gate Prerequisites:</div>
+                    <ul class="space-y-1 text-xs text-slate-600 list-disc pl-4">
+                      ${r.missingGates.map(g => `<li>${g}</li>`).join('')}
+                    </ul>
+                  </div>
+                ` : `
+                  <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-200">
+                    <span class="text-xs font-semibold text-slate-600">Concordant Predictors Present</span>
+                    <span class="text-xl font-extrabold ${r.count >= 2 ? 'text-rose-700' : 'text-sky-700'}">${r.count} <span class="text-xs font-medium text-slate-400">/ 6 (need ≥ 2)</span></span>
+                  </div>
+                `}
+              </div>
+
+              <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+                <h3 class="text-sm font-bold text-slate-900">Favourable signs (new in 2025)</h3>
+                <ul class="mt-2 space-y-1 text-xs text-slate-700 list-disc pl-4">
+                  <li>GCS motor 4 or 5 at 72–96h</li>
+                  <li>NSE &lt; 17 µg/L at 24–72h</li>
+                  <li>Continuous EEG background without discharges within 72h</li>
+                  <li>No diffusion restriction on MRI at days 2–7</li>
+                </ul>
+                <p class="text-xs text-slate-500 mt-2">These are not counted in the verdict. If they conflict with poor-outcome signs, keep observing.</p>
+              </div>
+
+              ${renderPathwayChecklist('Post-Arrest Timed Testing Schedule', 'Avoid premature WLST before 72h', [
+                { window: '0–24h', text: 'Prevent fever (≤ 37.5°C) for 36–72h; avoid hypotension (MAP > 60–65 mmHg) & hypoxia; use short-acting sedation.', path: 'hie.checks.ttmFever', checked: d.checks.ttmFever },
+                { window: '0–24h', text: 'Early non-contrast CT head to exclude intracranial hemorrhage or non-arrest pathology.', path: 'hie.checks.earlyCt', checked: d.checks.earlyCt },
+                { window: '24–48h', text: 'Perform EEG (or cEEG) to assess background reactivity and rule out non-convulsive status epilepticus.', path: 'hie.checks.eeg24', checked: d.checks.eeg24 },
+                { window: '24–48h', text: 'Perform median nerve SSEP (N20) if patient remains comatose.', path: 'hie.checks.ssep24', checked: d.checks.ssep24 },
+                { window: '48 & 72h', text: 'Draw serial NSE at 48h and 72h (verify hemolysis index = 0).', path: 'hie.checks.nse48_72', checked: d.checks.nse48_72 },
+                { window: 'Day 3–5', text: 'Brain MRI (DWI/ADC/FLAIR) if indeterminate at 72h to assess cortical/basal ganglia anoxic burden.', path: 'hie.checks.mriDwi', checked: d.checks.mriDwi }
+              ])}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderTbiAis() {
+        const d = state.tbi_ais;
+        const isTbi = d.subTab === 'tbi';
+        const imp = calcIMPACT(d);
+        const ais = calcAIS(d);
+
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-seg="tbi_ais.subTab" data-val="tbi" data-active="${isTbi}" class="sub-tab px-3.5 py-2 rounded-lg border text-xs font-semibold transition">
+                Severe TBI (IMPACT Core / Extended / Lab)
+              </button>
+              <button type="button" data-seg="tbi_ais.subTab" data-val="ais" data-active="${!isTbi}" class="sub-tab px-3.5 py-2 rounded-lg border text-xs font-semibold transition">
+                Acute Ischemic Stroke (ASTRAL &amp; Malignant MCA)
+              </button>
+            </div>
+
+            ${isTbi ? `
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+                  <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-base font-bold text-slate-900">IMPACT Prognostic Model (Moderate-to-Severe TBI)</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Steyerberg et al., PLoS Med 2008 — Exact logistic regression equations for 6-month mortality &amp; unfavorable outcome (GOS 1–3).</p>
+                  </div>
+
+                  ${renderSegmented('Model Tier', 'tbi_ais.impactTier', d.impactTier, [
+                    { val: 'core', label: 'Core (Age, Motor, Pupils)' },
+                    { val: 'extended', label: 'Extended (+CT & Insults)' },
+                    { val: 'lab', label: 'Lab (+Glucose & Hb)' }
+                  ])}
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    ${renderNumberInput('Age', 'tbi_ais.tbiAge', d.tbiAge, 14, 100, 1, 'yrs', '<30=0 to ≥70=+5')}
+                  </div>
+
+                  ${renderSegmented('GCS Motor Score', 'tbi_ais.tbiMotor', d.tbiMotor, [
+                    { val: 4, label: 'Localizes / Obeys (0)' },
+                    { val: 3, label: 'Normal Flexion (+2)' },
+                    { val: 2, label: 'Abnormal Flexion (+4)' },
+                    { val: 1, label: 'None / Extension (+6)' },
+                    { val: 5, label: 'Untestable (+3)' }
+                  ])}
+
+                  ${renderSegmented('Pupillary Reactivity', 'tbi_ais.tbiPupils', d.tbiPupils, [
+                    { val: 'both', label: 'Both Reactive (0)' },
+                    { val: 'one', label: 'One Reactive (+2)' },
+                    { val: 'none', label: 'Neither Reactive (+4)' }
+                  ])}
+
+                  ${d.impactTier !== 'core' ? `
+                    <div class="pt-2 border-t border-slate-100 space-y-3">
+                      <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Extended Model — Secondary Insults &amp; CT</div>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        ${renderToggleRow('Hypoxia (SpO2 < 90%)', 'Pre-hospital or admission', 'tbi_ais.tbiHypoxia', d.tbiHypoxia, '+1')}
+                        ${renderToggleRow('Hypotension (SBP < 90)', 'Pre-hospital or admission', 'tbi_ais.tbiHypotension', d.tbiHypotension, '+2')}
+                        ${renderToggleRow('Traumatic SAH (tSAH)', 'Present on admission CT', 'tbi_ais.tbiTsah', d.tbiTsah, '+2')}
+                        ${renderToggleRow('Epidural Hematoma (EDH)', 'Relatively favorable vs SDH/contusion', 'tbi_ais.tbiEdh', d.tbiEdh, '−2')}
+                      </div>
+                      ${renderSegmented('Marshall CT Classification', 'tbi_ais.tbiMarshall', d.tbiMarshall, [
+                        { val: 'I', label: 'Class I: Normal (−2)' },
+                        { val: 'II', label: 'Class II: Cisterns present (0)' },
+                        { val: 'III_IV', label: 'Class III/IV: Swelling / Shift (+2)' },
+                        { val: 'V_VI', label: 'Class V/VI: Mass lesion (+2)' }
+                      ])}
+                    </div>
+                  ` : ''}
+
+                  ${d.impactTier === 'lab' ? `
+                    <div class="pt-2 border-t border-slate-100 space-y-3">
+                      <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Lab Model — Admission Labs</div>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        ${renderNumberInput('Admission Glucose', 'tbi_ais.tbiGlucose', d.tbiGlucose, 1, 40, 0.1, 'mmol/L', '<6=0 to ≥15=+4')}
+                        ${renderNumberInput('Admission Hemoglobin', 'tbi_ais.tbiHb', d.tbiHb, 3, 22, 0.1, 'g/dL', '≥15=0 to <9=+3')}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+
+                <div class="lg:col-span-5 space-y-4">
+                  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-4">
+                    <div class="flex items-center justify-between">
+                      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">IMPACT 6-Month Predictions</h3>
+                      <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">Sum Score: ${imp.activeSum}</span>
+                    </div>
+
+                    <div>
+                      <div class="flex justify-between text-xs font-semibold mb-1">
+                        <span class="text-slate-700">6-Month Mortality</span>
+                        <span class="text-slate-900 font-bold">${imp.activeMort}%</span>
+                      </div>
+                      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full ${barColor(imp.activeMort)} transition-all duration-300" style="width:${imp.activeMort}%"></div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div class="flex justify-between text-xs font-semibold mb-1">
+                        <span class="text-slate-700">6-Month Unfavorable Outcome (GOS 1–3)</span>
+                        <span class="text-slate-900 font-bold">${imp.activeUnfav}%</span>
+                      </div>
+                      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full ${barColor(imp.activeUnfav)} transition-all duration-300" style="width:${imp.activeUnfav}%"></div>
+                      </div>
+                    </div>
+
+                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                      Population probability estimates from IMPACT (n = 8,509; validated alongside CRASH). Recovery after severe TBI often continues 6–12+ months; do not use admission models alone for early WLST.
+                    </p>
+                  </div>
+
+                  ${renderPathwayChecklist('Severe TBI Timed Pathway', 'Brain Trauma Foundation & NCS Guidance', [
+                    { window: '0–24h', text: 'Prevent secondary insults (SpO2 ≥ 94%, SBP ≥ 100–110 mmHg); urgent evacuation of surgical mass lesions.', path: 'tbi_ais.tbiChecks.abcInsults', checked: d.tbiChecks.abcInsults },
+                    { window: 'Day 1–5', text: 'Tiered ICP/CPP management (ICP < 22 mmHg, CPP 60–70 mmHg); avoid prophylactic hypothermia.', path: 'tbi_ais.tbiChecks.icpCpp', checked: d.tbiChecks.icpCpp },
+                    { window: 'Day 3–7', text: 'Avoid premature WLST during peak cerebral edema; perform serial exams during sedation holds.', path: 'tbi_ais.tbiChecks.deferEarlyWlst', checked: d.tbiChecks.deferEarlyWlst },
+                    { window: 'Day 7–14', text: 'If persistent coma: Brain MRI (brainstem/corpus callosum DAI assessment) to refine multimodal prognosis.', path: 'tbi_ais.tbiChecks.mriComa', checked: d.tbiChecks.mriComa }
+                  ])}
+                </div>
+              </div>
+            ` : `
+              <!-- AIS: ASTRAL & Malignant MCA -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-7 space-y-4">
+                  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+                    <div class="border-b border-slate-100 pb-3">
+                      <h2 class="text-base font-bold text-slate-900">ASTRAL Score (Acute Ischemic Stroke)</h2>
+                      <p class="text-xs text-slate-500 mt-0.5">Ntaios et al., Neurology 2012 — Predicts 3-month unfavorable functional outcome (mRS 3–6).</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      ${renderNumberInput('Age', 'tbi_ais.aisAge', d.aisAge, 18, 110, 1, 'yrs', '+1 per 5 yrs')}
+                      ${renderNumberInput('Admission NIHSS', 'tbi_ais.aisNihss', d.aisNihss, 0, 42, 1, '/ 42', '+1 per pt')}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      ${renderToggleRow('Onset to Admission > 3h or Unknown', 'Includes wake-up stroke', 'tbi_ais.aisDelayOver3h', d.aisDelayOver3h, '+2')}
+                      ${renderToggleRow('Visual Field Defect', 'Hemianopia / quadrantanopia (NIHSS item 3)', 'tbi_ais.aisVisualField', d.aisVisualField, '+2')}
+                      ${renderToggleRow('Glucose < 3.7 or > 7.3 mmol/L', 'Abnormal admission glucose', 'tbi_ais.aisGlucoseAbnormal', d.aisGlucoseAbnormal, '+1')}
+                      ${renderToggleRow('Reduced Level of Consciousness', 'NIHSS item 1a > 0', 'tbi_ais.aisReducedLoc', d.aisReducedLoc, '+3')}
+                    </div>
+                  </div>
+
+                  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+                    <div class="border-b border-slate-100 pb-3">
+                      <h2 class="text-base font-bold text-slate-900">Malignant MCA Infarction &amp; DHC Triggers</h2>
+                      <p class="text-xs text-slate-500 mt-0.5">Evaluates candidacy against DECIMAL / DESTINY / HAMLET (≤ 60y) and DESTINY II (> 60y).</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      ${renderToggleRow('Within 48 Hours of Symptom Onset', 'Optimal surgical window', 'tbi_ais.mcaOnsetUnder48h', d.mcaOnsetUnder48h, '< 48h')}
+                      ${renderToggleRow('> 50–66% MCA Territory Hypodensity', 'On early non-contrast CT', 'tbi_ais.mcaOver50Pct', d.mcaOver50Pct, 'CT')}
+                      ${renderToggleRow('DWI Volume > 82 mL (<6h) or > 145 mL (<14h)', 'High-specificity MRI edema predictor', 'tbi_ais.mcaDwiLarge', d.mcaDwiLarge, 'MRI')}
+                      ${renderToggleRow('Declining Consciousness / Mass Effect', 'Drowsiness, pupillary change, or midline shift', 'tbi_ais.mcaDecliningLoc', d.mcaDecliningLoc, 'Clinical')}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-4">
+                  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3.5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">AIS &amp; Malignant MCA Readout</h3>
+                    <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                      <div>
+                        <div class="text-xs font-semibold text-slate-500">ASTRAL Total Score</div>
+                        <div class="text-xs font-semibold mt-1 ${ais.astralHigh ? 'text-rose-700' : 'text-emerald-700'}">
+                          ${ais.astralHigh ? '≥ 31: ≥ 50% predicted probability of 3-mo mRS 3–6' : '≤ 30: < 50% predicted probability of 3-mo mRS 3–6'}
+                        </div>
+                      </div>
+                      <div class="text-3xl font-extrabold text-[#0f2942]">${ais.astral}</div>
+                    </div>
+
+                    <div class="p-3.5 rounded-lg border ${ais.mcaTriggers >= 2 && d.mcaOnsetUnder48h ? (ais.isYoungMca ? 'bg-sky-50 border-sky-200 text-sky-900' : 'bg-amber-50 border-amber-200 text-amber-900') : 'bg-slate-50 border-slate-200 text-slate-700'}">
+                      <div class="text-xs font-bold uppercase tracking-wider">Decompressive Hemicraniectomy (DHC) Guidance</div>
+                      <p class="text-xs mt-1 leading-relaxed">${ais.dhcNote}</p>
+                    </div>
+                  </div>
+
+                  ${renderPathwayChecklist('Large-Territory AIS Pathway', 'Acute Reperfusion & Edema Surveillance', [
+                    { window: '0–24h', text: 'Prognostic scores never justify withholding eligible IVT or mechanical thrombectomy (EVT).', path: 'tbi_ais.aisChecks.noWithholdReperf', checked: d.aisChecks.noWithholdReperf },
+                    { window: '0–24h', text: 'Early neurosurgery notification for large MCA (>50%) or cerebellar infarcts before herniation.', path: 'tbi_ais.aisChecks.neurosurgEarly', checked: d.aisChecks.neurosurgEarly },
+                    { window: '24–72h', text: 'Peak edema window: HOB 30°, normothermia, osmotherapy (HTS/mannitol) as bridge to surgery.', path: 'tbi_ais.aisChecks.osmotherapy', checked: d.aisChecks.osmotherapy },
+                    { window: '24–48h', text: 'Early goals-of-care discussion clarifying survival vs severe disability trade-offs (especially if > 60y).', path: 'tbi_ais.aisChecks.goalsDiscussion', checked: d.aisChecks.goalsDiscussion }
+                  ])}
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      function renderSeGbs() {
+        const d = state.se_gbs;
+        const isSe = d.subTab === 'se';
+        const se = calcSE(d);
+        const gbs = calcGBS(d);
+
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-seg="se_gbs.subTab" data-val="se" data-active="${isSe}" class="sub-tab px-3.5 py-2 rounded-lg border text-xs font-semibold transition">
+                Status Epilepticus (STESS &amp; EMSE)
+              </button>
+              <button type="button" data-seg="se_gbs.subTab" data-val="gbs" data-active="${!isSe}" class="sub-tab px-3.5 py-2 rounded-lg border text-xs font-semibold transition">
+                Guillain-Barré Syndrome (EGRIS &amp; mEGOS)
+              </button>
+            </div>
+
+            ${isSe ? `
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+                  <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-base font-bold text-slate-900">Status Epilepticus — STESS &amp; EMSE-EACE</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Rossetti 2006 (STESS) &amp; Leitinger 2015 (EMSE) for in-hospital mortality stratification.</p>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    ${renderNumberInput('Age', 'se_gbs.seAge', d.seAge, 18, 105, 1, 'yrs', '≥65 (+2 STESS)')}
+                    ${renderNumberInput('Charlson Comorbidity Index (CCI)', 'se_gbs.emseCci', d.emseCci, 0, 15, 1, 'pts', 'EMSE adds CCI × 10')}
+                  </div>
+
+                  ${renderSegmented('Level of Consciousness (STESS)', 'se_gbs.seLoc', d.seLoc, [
+                    { val: 'awake', label: 'Alert / Somnolent / Confused (0)' },
+                    { val: 'stupor', label: 'Stuporous / Comatose (+1)' }
+                  ])}
+
+                  ${renderSegmented('Worst Seizure Type (STESS)', 'se_gbs.seType', d.seType, [
+                    { val: 'focal', label: 'Focal / Absence / Myoclonic (0)' },
+                    { val: 'convulsive', label: 'Generalized Convulsive (+1)' },
+                    { val: 'ncse_coma', label: 'NCSE in Coma (+2)' }
+                  ])}
+
+                  ${renderToggleRow('History of Previous Seizures', 'Known epilepsy carries lower acute mortality (0 vs +1 STESS)', 'se_gbs.sePriorHistory', d.sePriorHistory, '0 if Yes')}
+
+                  <div class="pt-2 border-t border-slate-100 space-y-3">
+                    <div class="text-xs font-bold uppercase tracking-wider text-sky-700">EMSE-EACE Additional Parameters</div>
+                    <div>
+                      <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Primary SE Etiology (EMSE Weight)</label>
+                      <select data-select="se_gbs.emseEtiology" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <option value="2" ${Number(d.emseEtiology) === 2 ? 'selected' : ''}>ASM withdrawal, reduction or poor adherence / CNS anomalies (+2)</option>
+                        <option value="5" ${Number(d.emseEtiology) === 5 ? 'selected' : ''}>Multiple sclerosis (+5)</option>
+                        <option value="7" ${Number(d.emseEtiology) === 7 ? 'selected' : ''}>Remote cerebrovascular disease or brain injury (+7)</option>
+                        <option value="8" ${Number(d.emseEtiology) === 8 ? 'selected' : ''}>Hydrocephalus (+8)</option>
+                        <option value="10" ${Number(d.emseEtiology) === 10 ? 'selected' : ''}>Alcohol related (+10)</option>
+                        <option value="11" ${Number(d.emseEtiology) === 11 ? 'selected' : ''}>Drug overdose (+11)</option>
+                        <option value="12" ${Number(d.emseEtiology) === 12 ? 'selected' : ''}>Acute head trauma / cryptogenic (+12)</option>
+                        <option value="16" ${Number(d.emseEtiology) === 16 ? 'selected' : ''}>Brain tumor (+16)</option>
+                        <option value="17" ${Number(d.emseEtiology) === 17 ? 'selected' : ''}>Sodium imbalance (+17)</option>
+                        <option value="22" ${Number(d.emseEtiology) === 22 ? 'selected' : ''}>Other metabolic disorder (+22)</option>
+                        <option value="26" ${Number(d.emseEtiology) === 26 ? 'selected' : ''}>Acute cerebrovascular disease (+26)</option>
+                        <option value="33" ${Number(d.emseEtiology) === 33 ? 'selected' : ''}>Acute CNS infection (+33)</option>
+                        <option value="65" ${Number(d.emseEtiology) === 65 ? 'selected' : ''}>Anoxia (+65)</option>
+                      </select>
+                    </div>
+
+                    ${renderSegmented('Worst EEG Pattern (EMSE)', 'se_gbs.emseEeg', d.emseEeg, [
+                      { val: 0, label: 'No LPDs / GPDs / ASIDs (0)' },
+                      { val: 40, label: 'LPDs, GPDs, or ASIDs (+40)' },
+                      { val: 60, label: 'Spontaneous Burst Suppression (+60)' }
+                    ])}
+                  </div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-4">
+                  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3.5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Status Epilepticus Prognostics</h3>
+
+                    <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-500">STESS (0–6)</span>
+                        <span class="text-2xl font-extrabold text-[#0f2942]">${se.stess}<span class="text-xs font-medium text-slate-400">/6</span></span>
+                      </div>
+                      <div class="mt-1.5">
+                        <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded border ${badgeClasses(se.stessFavorable ? 'emerald' : 'amber')}">
+                          ${se.stessFavorable ? 'Favorable survival prognosis (NPV 96–100%)' : 'Elevated mortality risk (Cutoff ≥3/≥4; low PPV 25–39%)'}
+                        </span>
+                      </div>
+                      <p class="text-[11px] text-slate-500 mt-1.5">STESS reliably identifies survivors (high NPV) but has low PPV for death—never use alone to justify WLST.</p>
+                    </div>
+
+                    <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-500">EMSE-EACE (Cutoff ≥ 64)</span>
+                        <span class="text-2xl font-extrabold ${se.emseHigh ? 'text-rose-700' : 'text-emerald-700'}">${se.emse}</span>
+                      </div>
+                      <p class="text-xs text-slate-600 mt-1">
+                        ${se.emseHigh
+                          ? 'Score ≥ 64: High in-hospital mortality risk (original cohort PPV ~69%, NPV 100%). Prioritize etiology reversal & aggressive seizure control.'
+                          : 'Score < 64: Lower predicted in-hospital mortality (very high NPV for survival).'}
+                      </p>
+                    </div>
+                  </div>
+
+                  ${renderPathwayChecklist('Status Epilepticus Pathway', 'Time-Critical Control & Etiology', [
+                    { window: '0–30m', text: 'Adequate first-line benzodiazepine + second-line IV ASM (levetiracetam, fosphenytoin, or valproate).', path: 'se_gbs.seChecks.firstSecondLine', checked: d.seChecks.firstSecondLine },
+                    { window: '1–24h', text: 'Continuous EEG if persistent altered mental status to rule out NCSE and titrate anesthetic infusion.', path: 'se_gbs.seChecks.ceeg', checked: d.seChecks.ceeg },
+                    { window: 'Day 1–3', text: 'Complete etiology workup (MRI, LP, autoimmune/paraneoplastic panel if NORSE/cryptogenic).', path: 'se_gbs.seChecks.etiologyWorkup', checked: d.seChecks.etiologyWorkup },
+                    { window: 'Ongoing', text: 'In non-anoxic RSE/SRSE, avoid premature WLST—meaningful recovery can occur after prolonged anesthesia.', path: 'se_gbs.seChecks.avoidEarlyWlst', checked: d.seChecks.avoidEarlyWlst }
+                  ])}
+                </div>
+              </div>
+            ` : `
+              <!-- GBS: EGRIS & mEGOS -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+                  <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-base font-bold text-slate-900">Guillain-Barré Syndrome — EGRIS &amp; mEGOS</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Walgaard et al. — Predicts 1-week mechanical ventilation risk (EGRIS) and 6-month ambulation (mEGOS).</p>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    ${renderNumberInput('Age', 'se_gbs.gbsAge', d.gbsAge, 16, 100, 1, 'yrs', '≤40=0, 41–60=+1, >60=+2')}
+                    ${renderNumberInput('MRC Sum Score (0–60)', 'se_gbs.gbsMrc', d.gbsMrc, 0, 60, 1, '/ 60', '6 bilateral muscle groups')}
+                  </div>
+
+                  ${renderSegmented('Days From Weakness Onset to Admission (EGRIS)', 'se_gbs.gbsDaysToAdm', d.gbsDaysToAdm, [
+                    { val: '>7', label: '> 7 days (0)' },
+                    { val: '4_7', label: '4–7 days (+1)' },
+                    { val: '<=3', label: '≤ 3 days (+2)' }
+                  ])}
+
+                  ${renderSegmented('mEGOS Assessment Timepoint', 'se_gbs.megosTime', d.megosTime, [
+                    { val: 'admission', label: 'At Admission (0–9)' },
+                    { val: 'day7', label: 'At Day 7 (0–12)' }
+                  ])}
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${renderToggleRow('Facial and/or Bulbar Weakness', 'Predictor of respiratory failure', 'se_gbs.gbsFacialBulbar', d.gbsFacialBulbar, '+1 EGRIS')}
+                    ${renderToggleRow('Preceding Diarrhea (< 4 wks)', 'Associated with axonal / Campylobacter', 'se_gbs.gbsDiarrhea', d.gbsDiarrhea, '+1 mEGOS')}
+                  </div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-4">
+                  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3.5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">GBS Respiratory &amp; Ambulation Risk</h3>
+
+                    <div class="p-3.5 rounded-lg border ${badgeClasses(gbs.egrisTone)}">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider">EGRIS (1-Week MV Risk)</span>
+                        <span class="text-2xl font-extrabold">${gbs.egris}<span class="text-xs font-medium opacity-70">/7</span></span>
+                      </div>
+                      <p class="text-xs mt-1 font-medium">${gbs.egrisTier}</p>
+                    </div>
+
+                    <div class="p-3.5 rounded-lg border ${badgeClasses(gbs.megosTone)}">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider">mEGOS (${d.megosTime === 'day7' ? 'Day 7' : 'Admission'})</span>
+                        <span class="text-2xl font-extrabold">${gbs.megos}<span class="text-xs font-medium opacity-70">/${gbs.megosMax}</span></span>
+                      </div>
+                      <p class="text-xs mt-1 font-medium">${gbs.megosTier}</p>
+                    </div>
+
+                    <p class="text-[11px] text-slate-500">EGRIS overestimated risk in the 2022 international validation: 21% predicted, 10% observed. Use local judgement and serial FVC.</p>
+                    <p class="text-[11px] text-slate-500">Note: Miller Fisher syndrome (ataxia/ophthalmoplegia without limb weakness) generally carries a favorable prognosis regardless of mEGOS.</p>
+                  </div>
+
+                  ${renderPathwayChecklist('GBS Neuro-ICU Pathway', 'Respiratory Vigilance & Immunotherapy', [
+                    { window: 'Day 0–1', text: 'Initiate IVIg (0.4 g/kg/day × 5d) or plasma exchange if unable to walk 10m independently.', path: 'se_gbs.gbsChecks.ivigPlex', checked: d.gbsChecks.ivigPlex },
+                    { window: 'q4–6h', text: 'Serial FVC, MIP/NIF, and single-breath count; apply 20/30/40 rule in Airway tab for elective intubation.', path: 'se_gbs.gbsChecks.serialFvc', checked: d.gbsChecks.serialFvc },
+                    { window: 'Ongoing', text: 'Continuous telemetry for autonomic instability (bradycardia, labile BP, ileus); avoid succinylcholine.', path: 'se_gbs.gbsChecks.dysautonomia', checked: d.gbsChecks.dysautonomia },
+                    { window: 'Day 7', text: 'Re-calculate Day 7 mEGOS to refine 3- and 6-month ambulation prognosis.', path: 'se_gbs.gbsChecks.dvtProph', checked: d.gbsChecks.dvtProph }
+                  ])}
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      function renderAirway() {
+        const d = state.airway;
+        const r = calcAirway(d);
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-seg="airway.subTab" data-val="intub" data-active="${d.subTab === 'intub'}" class="sub-tab px-3.5 py-2 rounded-lg border text-xs font-semibold transition">
+                Intubation Triggers &amp; 20/30/40 Rule
+              </button>
+              <button type="button" data-seg="airway.subTab" data-val="extub" data-active="${d.subTab === 'extub'}" class="sub-tab px-3.5 py-2 rounded-lg border text-xs font-semibold transition">
+                Extubation Readiness (VISAGE + SBT Gate)
+              </button>
+              <button type="button" data-seg="airway.subTab" data-val="trach" data-active="${d.subTab === 'trach'}" class="sub-tab px-3.5 py-2 rounded-lg border text-xs font-semibold transition">
+                Tracheostomy Prediction (SETscore)
+              </button>
+            </div>
+
+            ${d.subTab === 'intub' ? `
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+                  <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-base font-bold text-slate-900">Neuro-ICU Intubation Criteria</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Combines central airway-protection triggers with the neuromuscular 20/30/40 respiratory rule.</p>
+                  </div>
+
+                  <div class="space-y-2">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Central / Airway Protection Triggers</div>
+                    ${renderToggleRow('GCS ≤ 8 or Rapid Decline ≥ 2 Points', 'Inability to maintain airway patency', 'airway.intubGcs8', d.intubGcs8, 'Airway')}
+                    ${renderToggleRow('Loss of Gag/Cough or Pooling Secretions', 'High aspiration risk / severe bulbar dysfunction', 'airway.intubBulbar', d.intubBulbar, 'Bulbar')}
+                    ${renderToggleRow('Refractory ICP / Impending Herniation', 'Need for controlled ventilation & deep sedation', 'airway.intubIcp', d.intubIcp, 'ICP')}
+                    ${renderToggleRow('Refractory Status Epilepticus', 'Requires continuous IV anesthetic infusion', 'airway.intubRse', d.intubRse, 'RSE')}
+                  </div>
+
+                  <div class="pt-2 border-t border-slate-100 space-y-3">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-sky-700">Neuromuscular / GBS "20 / 30 / 40" Rule</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      ${renderNumberInput('FVC', 'airway.intubFvc', d.intubFvc, 5, 80, 1, 'mL/kg', 'Trigger < 20')}
+                      ${renderNumberInput('MIP / NIF', 'airway.intubMip', d.intubMip, -100, 0, 1, 'cmH2O', 'Trigger > −30')}
+                      ${renderNumberInput('MEP', 'airway.intubMep', d.intubMep, 0, 120, 1, 'cmH2O', 'Trigger < 40')}
+                    </div>
+                    ${renderToggleRow('> 30% Drop in Serial FVC or MIP', 'Rapid respiratory trajectory deterioration', 'airway.intubDrop30', d.intubDrop30, 'Trend')}
+                  </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3.5">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Intubation Assessment</h3>
+                  <div class="p-4 rounded-xl border ${badgeClasses(r.intubReasons.length > 0 ? 'rose' : 'emerald')}">
+                    <div class="text-lg font-extrabold">${r.intubReasons.length > 0 ? 'Elective / Urgent Intubation Indicated' : 'No Immediate Intubation Trigger Met'}</div>
+                    <p class="text-xs mt-1 leading-relaxed">
+                      ${r.intubReasons.length > 0
+                        ? `${r.intubReasons.length} neuro-airway trigger(s) active. Avoid waiting for hypercapnia or hypoxemia in neuromuscular weakness.`
+                        : 'Continue close NICU monitoring with q2–4h neuro-checks and serial FVC/NIF if neuromuscular.'}
+                    </p>
+                  </div>
+                  ${r.intubReasons.length > 0 ? `
+                    <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                      <div class="text-xs font-semibold text-slate-700 mb-1.5">Active Triggers:</div>
+                      <ul class="space-y-1 text-xs text-rose-800 list-disc pl-4">
+                        ${r.intubReasons.map(x => `<li>${x}</li>`).join('')}
+                      </ul>
+                    </div>
+                  ` : ''}
+                  <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                    <strong>RSI Pearl:</strong> Avoid succinylcholine in GBS, spinal cord injury (>48h), or prolonged immobility due to hyperkalemic arrest risk. Preserve MAP/CPP during induction.
+                  </div>
+                </div>
+              </div>
+            ` : d.subTab === 'extub' ? `
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-7 space-y-4">
+                  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+                    <div class="border-b border-slate-100 pb-3">
+                      <h2 class="text-base font-bold text-slate-900">VISAGE Score (Neuro-ICU Extubation Success)</h2>
+                      <p class="text-xs text-slate-500 mt-0.5">Asehnoune et al., Anesthesiology 2017 — Evaluates neurological airway readiness after SBT.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      ${renderToggleRow('Age < 40 Years', 'Younger age favors extubation success', 'airway.visAgeUnder40', d.visAgeUnder40, '+1')}
+                      ${renderToggleRow('Visual Pursuit Present', 'Tracks examiner / mirror smoothly', 'airway.visPursuit', d.visPursuit, '+1')}
+                      ${renderToggleRow('Swallowing Attempts Present', 'Spontaneous or prompted swallow', 'airway.visSwallow', d.visSwallow, '+1')}
+                      ${renderToggleRow('GCS > 10 (Off Sedation)', 'Adequate arousal for airway clearance', 'airway.visGcsOver10', d.visGcsOver10, '+1')}
+                    </div>
+                  </div>
+
+                  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+                    <div class="border-b border-slate-100 pb-3">
+                      <h2 class="text-base font-bold text-slate-900">Pre-Extubation Neuro-SBT Safety Gate</h2>
+                      <p class="text-xs text-slate-500 mt-0.5">Respiratory, airway, and intracranial stability checks prior to pulling the tube.</p>
+                    </div>
+                    <div class="space-y-2">
+                      ${renderToggleRow('Spontaneous Breathing Trial (SBT) Passed', 'RSBI < 105, SpO2 ≥ 92%, FiO2 ≤ 0.4, PEEP ≤ 5–8, stable hemodynamics', 'airway.sbtPassed', d.sbtPassed, 'Resp')}
+                      ${renderToggleRow('Cuff Leak Present', 'Rules out severe post-extubation laryngeal edema', 'airway.sbtCuffLeak', d.sbtCuffLeak, 'Airway')}
+                      ${renderToggleRow('Manageable Secretion Burden', 'Endotracheal suctioning required ≤ q2–4h', 'airway.sbtSecretions', d.sbtSecretions, 'Clearance')}
+                      ${renderToggleRow('Adequate Cough Strength', 'Strong spontaneous/suction cough (Peak Cough Flow > 60–80 L/min)', 'airway.sbtCough', d.sbtCough, 'Cough')}
+                      ${renderToggleRow('Stable ICP & Neurological Exam', 'No active herniation, rising ICP, or uncontrolled seizures', 'airway.sbtStableIcp', d.sbtStableIcp, 'Neuro')}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-4">
+                  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3.5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Extubation Readiness Verdict</h3>
+                    <div class="p-4 rounded-xl border ${badgeClasses(r.sbtReady && r.visage >= 3 ? 'emerald' : (r.sbtReady && r.visage === 2 ? 'amber' : 'rose'))}">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider">VISAGE Score</span>
+                        <span class="text-2xl font-extrabold">${r.visage}<span class="text-xs font-medium opacity-70">/4</span></span>
+                      </div>
+                      <div class="text-sm font-bold mt-1">Predicted Extubation Success: ${r.visageSuccess}</div>
+                      <p class="text-xs mt-1 leading-relaxed">
+                        ${!r.sbtReady
+                          ? `Pre-extubation Safety Gate incomplete (${r.sbtCount}/5 met). Address respiratory/secretion/ICP barriers before extubation.`
+                          : r.visage >= 3
+                            ? 'VISAGE ≥ 3 + full SBT gate met: About 90% extubated successfully in the original cohort.'
+                            : r.visage === 2
+                              ? 'VISAGE 2 + SBT gate met: Moderate success (~70%). Consider cautious extubation if cough & secretions are strong, or re-test in 24h.'
+                              : 'VISAGE 0–1: High extubation failure risk despite passing SBT. Reassess daily and evaluate SETscore for tracheostomy.'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ` : `
+              <!-- SETscore -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+                  <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-base font-bold text-slate-900">SETscore — Tracheostomy Prediction in Severe Stroke</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Bösel et al., Neurocrit Care 2016; SETPOINT2, JAMA 2022 (15 items, max 48 pts).</p>
+                  </div>
+
+                  <div class="space-y-2">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">1. Neurological Function</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      ${renderToggleRow('Dysphagia', '', 'airway.setDysphagia', d.setDysphagia, '+4')}
+                      ${renderToggleRow('Observed Aspiration', '', 'airway.setAspiration', d.setAspiration, '+3')}
+                      ${renderToggleRow('Admission GCS < 10', '', 'airway.setGcsUnder10', d.setGcsUnder10, '+3')}
+                    </div>
+                  </div>
+
+                  <div class="space-y-2 pt-2 border-t border-slate-100">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">2. Neurological Lesion</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      ${renderToggleRow('Brainstem Lesion', '', 'airway.setBrainstem', d.setBrainstem, '+4')}
+                      ${renderToggleRow('Space-Occupying Cerebellar', '', 'airway.setCerebellar', d.setCerebellar, '+3')}
+                      ${renderToggleRow('Ischemic Infarct > 2/3 MCA', '', 'airway.setMcaLarge', d.setMcaLarge, '+4')}
+                      ${renderToggleRow('ICH Volume > 25 mL', '', 'airway.setIchOver25', d.setIchOver25, '+4')}
+                      ${renderToggleRow('Diffuse Lesion', '', 'airway.setDiffuse', d.setDiffuse, '+3')}
+                      ${renderToggleRow('Hydrocephalus', '', 'airway.setHydrocephalus', d.setHydrocephalus, '+4')}
+                    </div>
+                  </div>
+
+                  <div class="space-y-2 pt-2 border-t border-slate-100">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">3. General Organ Function / Procedure</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      ${renderToggleRow('(Neuro)surgical Intervention', '', 'airway.setNeurosurg', d.setNeurosurg, '+2')}
+                      ${renderToggleRow('Additional Respiratory Disease', '', 'airway.setRespDisease', d.setRespDisease, '+3')}
+                      ${renderToggleRow('PaO2 / FiO2 < 150', '', 'airway.setPfUnder150', d.setPfUnder150, '+2')}
+                      ${renderToggleRow('APACHE II > 20', '', 'airway.setApacheOver20', d.setApacheOver20, '+4')}
+                      ${renderToggleRow('Lung Injury Score > 1', '', 'airway.setLisOver1', d.setLisOver1, '+2')}
+                      ${renderToggleRow('Sepsis', '', 'airway.setSepsis', d.setSepsis, '+3')}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-4">
+                  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3.5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">SETscore Output</h3>
+                    <div class="p-4 rounded-xl border ${badgeClasses(r.setTone)}">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider">Total SETscore</span>
+                        <span class="text-3xl font-extrabold">${r.setScore}<span class="text-xs font-medium opacity-70">/48</span></span>
+                      </div>
+                      <p class="text-xs mt-1.5 font-medium leading-relaxed">${r.setTier}</p>
+                    </div>
+                    <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+                      <strong>SETPOINT2 (JAMA 2022) Context:</strong> In severe stroke patients with SETscore ≥ 10, early tracheostomy (≤ 5d) vs standard (≥ 10d) showed no significant difference in 6-month survival without severe disability (mRS 0–4: 43.5% vs 47.1%). Use SETscore to anticipate airway needs and counsel families, rather than mandating early timing.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      // ===================== COPY ROUNDS SUMMARY =====================
+
+      function buildRoundsSummary() {
+        const m = state.activeModule;
+        if (m === 'ich') {
+          const d = state.ich, r = calcICH(d);
+          return `NICU Rounds Summary — ICH\nInputs: Age ${d.age}y, GCS ${d.gcs}, NIHSS ${d.nihss}, Vol ${d.volume} mL (${d.location}), IVH: ${d.ivh ? 'Yes' : 'No'}, OAC: ${d.oac ? 'Yes' : 'No'}\nScores: ICH Score ${r.ich}/6 (hist. 30d mort ${r.ichMort}) | max-ICH ${r.maxIch}/9 | FUNC ${r.func}/11 (90d indep ${r.funcIndepAll} all / ${r.funcIndepSurv} survivors)\nNote: Defer early WLST ≥24–48h; integrate trajectory off sedation.`;
+        }
+        if (m === 'sah') {
+          const d = state.sah, r = calcSAH(d);
+          return `NICU Rounds Summary — aSAH\nInputs: Age ${d.age}y, GCS ${d.gcs}, Motor deficit: ${d.motorDeficit ? 'Yes' : 'No'}, Hydrocephalus: ${d.hydrocephalus ? 'Yes' : 'No'}\nGrades: WFNS ${r.wfnsRoman} | Hunt & Hess ${r.hhRoman} | mFisher ${d.mFisher} | VASOGRADE: ${r.vaso}\nSAHIT Modifiers: ${r.sahitFlags.join(', ') || 'None'}\nNote: Re-grade WFNS after EVD if hydrocephalus present; DCI peak window Days 3–14.`;
+        }
+        if (m === 'hie') {
+          const d = state.hie, r = calcHIE(d);
+          return `NICU Rounds Summary — Post-Arrest HIE (ERC-ESICM 2025)\nTime Post-ROSC: ${d.hoursPostRosc}h | Entry Gate Met: ${r.gatePassed ? 'Yes' : 'No (' + r.missingGates.join('; ') + ')'}\nPredictors Present: ${r.count}/6\nVerdict: ${r.verdict}`;
+        }
+        if (m === 'tbi_ais') {
+          const d = state.tbi_ais;
+          if (d.subTab === 'tbi') {
+            const r = calcIMPACT(d);
+            return `NICU Rounds Summary — Severe TBI (IMPACT ${d.impactTier.toUpperCase()})\nInputs: Age ${d.tbiAge}y, Pupils: ${d.tbiPupils}, Marshall: ${d.tbiMarshall}, tSAH: ${d.tbiTsah ? 'Yes' : 'No'}, EDH: ${d.tbiEdh ? 'Yes' : 'No'}\nIMPACT Sum: ${r.activeSum} | 6-mo Mortality: ${r.activeMort}% | 6-mo Unfavorable (GOS 1–3): ${r.activeUnfav}%`;
+          } else {
+            const r = calcAIS(d);
+            return `NICU Rounds Summary — AIS & Malignant MCA\nInputs: Age ${d.aisAge}y, NIHSS ${d.aisNihss}, Onset <48h: ${d.mcaOnsetUnder48h ? 'Yes' : 'No'}\nASTRAL Score: ${r.astral} (${r.astralHigh ? '≥31 high risk 3-mo mRS 3–6' : '≤30'})\nDHC Guidance: ${r.dhcNote}`;
+          }
+        }
+        if (m === 'se_gbs') {
+          const d = state.se_gbs;
+          if (d.subTab === 'se') {
+            const r = calcSE(d);
+            return `NICU Rounds Summary — Status Epilepticus\nSTESS: ${r.stess}/6 (${r.stessFavorable ? 'Favorable survival NPV 96–100%' : 'Elevated risk, low PPV'})\nEMSE-EACE: ${r.emse} (${r.emseHigh ? '≥64 high mortality risk' : '<64 lower risk'})`;
+          } else {
+            const r = calcGBS(d);
+            return `NICU Rounds Summary — GBS\nInputs: Age ${d.gbsAge}y, MRC Sum ${d.gbsMrc}/60, Facial/Bulbar: ${d.gbsFacialBulbar ? 'Yes' : 'No'}\nEGRIS: ${r.egris}/7 (${r.egrisTier})\nmEGOS (${d.megosTime}): ${r.megos}/${r.megosMax} (${r.megosTier})`;
+          }
+        }
+        const d = state.airway, r = calcAirway(d);
+        return `NICU Rounds Summary — Airway\nIntubation Triggers Active: ${r.intubReasons.length ? r.intubReasons.join('; ') : 'None'}\nVISAGE: ${r.visage}/4 (Est. extubation success ${r.visageSuccess}) | SBT Gate: ${r.sbtCount}/5\nSETscore: ${r.setScore}/48 (${r.setTier})`;
+      }
+
+      function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Rounds summary copied')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Rounds summary copied');
+        } catch (e) {
+          showToast('Unable to copy automatically');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // ===================== STATE MUTATION & RENDERING =====================
+
+      function setByPath(path, val) {
+        const parts = path.split('.');
+        let cur = state;
+        for (let i = 0; i < parts.length - 1; i++) {
+          cur = cur[parts[i]];
+        }
+        cur[parts[parts.length - 1]] = val;
+      }
+
+      function renderNav() {
+        const nav = document.getElementById('module-nav');
+        if (!nav) return;
+        nav.innerHTML = MODULES.map(m => `
+          <button type="button" data-module="${m.id}" data-active="${state.activeModule === m.id}"
+            class="nav-tab inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition shrink-0">
+            <i data-lucide="${m.icon}" class="w-3.5 h-3.5"></i>
+            <span>${m.label}</span>
+          </button>
+        `).join('');
+      }
+
+      function renderMain() {
+        const root = document.getElementById('app-root');
+        if (!root) return;
+        let html = '';
+        switch (state.activeModule) {
+          case 'ich': html = renderICH(); break;
+          case 'sah': html = renderSAH(); break;
+          case 'hie': html = renderHIE(); break;
+          case 'tbi_ais': html = renderTbiAis(); break;
+          case 'se_gbs': html = renderSeGbs(); break;
+          case 'airway': html = renderAirway(); break;
+          default: html = renderICH();
+        }
+        root.innerHTML = renderExampleNotice() + html;
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function renderAll() {
+        renderNav();
+        renderMain();
+      }
+
+      // Delegated Event Listeners
+      document.getElementById('module-nav').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-module]');
+        if (!btn) return;
+        state.activeModule = btn.getAttribute('data-module');
+        renderAll();
+      });
+
+      document.getElementById('app-root').addEventListener('click', (e) => {
+        if (e.target.closest('[data-confirm-fields]')) {
+          confirmed[viewKey()] = true;
+          renderMain();
+          return;
+        }
+        const seg = e.target.closest('[data-seg]');
+        if (seg) {
+          const path = seg.getAttribute('data-seg');
+          let val = seg.getAttribute('data-val');
+          if (/^-?\d+(\.\d+)?$/.test(val) && !path.endsWith('subTab')) {
+            val = Number(val);
+          }
+          setByPath(path, val);
+          renderMain();
+        }
+      });
+
+      document.getElementById('app-root').addEventListener('change', (e) => {
+        const t = e.target;
+        if (t.matches('input[type="checkbox"][data-bind]')) {
+          const path = t.getAttribute('data-bind');
+          setByPath(path, t.checked);
+          if (path === 'hie.gate72h' && t.checked && state.hie.hoursPostRosc < 72) {
+            state.hie.gate72h = false;
+            showToast('Enter hours since ROSC first (72 or more)');
+          }
+          renderMain();
+        } else if (t.matches('select[data-select]')) {
+          setByPath(t.getAttribute('data-select'), Number(t.value));
+          renderMain();
+        } else if (t.matches('input[type="number"][data-num]')) {
+          const path = t.getAttribute('data-num');
+          const min = Number(t.getAttribute('data-min'));
+          const max = Number(t.getAttribute('data-max'));
+          const clamped = clampNum(t.value, min, max, min);
+          setByPath(path, clamped);
+          if (path === 'hie.hoursPostRosc') {
+            if (clamped < 72) state.hie.gate72h = false;
+          }
+          renderMain();
+        }
+      });
+
+      document.getElementById('btn-reset-module').addEventListener('click', () => {
+        const fresh = getDefaultState();
+        state[state.activeModule] = fresh[state.activeModule];
+        Object.keys(confirmed).forEach((k) => { if (k.startsWith(state.activeModule + ':')) delete confirmed[k]; });
+        renderMain();
+        showToast('Module reset to example values');
+      });
+
+      document.getElementById('btn-copy-summary').addEventListener('click', () => {
+        copyToClipboard((confirmed[viewKey()] ? '' : '[UNCHECKED: may contain example values]\n') + buildRoundsSummary());
+      });
+
+      // Init
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

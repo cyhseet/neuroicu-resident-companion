@@ -120,6 +120,7 @@
           <button type="button" class="nav-btn ${appState.view === 'toolkit' ? 'active' : ''}" data-nav="toolkit">${svg('stethoscope', 16)}<span class="nav-btn-text">Rounds, Exam &amp; Ref</span></button>
           <button type="button" class="nav-btn ${appState.view === 'quiz' ? 'active' : ''}" data-nav="quiz">${svg('graduation', 16)}<span class="nav-btn-text">On-Call Quiz (${QUIZ.length})</span></button>
           <a class="nav-btn" href="./cardiac-pocus.html" style="text-decoration:none">${svg('activity', 16)}<span class="nav-btn-text">Cardiac POCUS (draft)</span></a>
+          <a class="nav-btn" href="./prognosticator.html" style="text-decoration:none">${svg('brain', 16)}<span class="nav-btn-text">Prognosticator (draft)</span></a>
 
           <div class="nav-section-label">16 Emergency Protocols</div>
           ${CHAPTERS.map((ch) => `
@@ -1066,7 +1067,7 @@
       { id: 'quiz', label: 'Quiz', icon: 'graduation' }
     ];
     return `
-      <nav class="bottom-nav" style="grid-template-columns:repeat(6,1fr)" aria-label="Mobile Navigation">
+      <nav class="bottom-nav" style="grid-template-columns:repeat(7,minmax(0,1fr))" aria-label="Mobile Navigation">
         ${items.map((it) => `
           <button type="button" class="bnav-btn ${appState.view === it.id ? 'active' : ''}" data-nav="${it.id}">
             ${svg(it.icon, 19)}
@@ -1076,6 +1077,10 @@
         <a class="bnav-btn" href="./cardiac-pocus.html" style="text-decoration:none">
           ${svg('activity', 19)}
           <span>POCUS</span>
+        </a>
+        <a class="bnav-btn" href="./prognosticator.html" style="text-decoration:none">
+          ${svg('brain', 19)}
+          <span>Prognosis</span>
         </a>
       </nav>
     `;
