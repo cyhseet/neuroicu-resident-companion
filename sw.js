@@ -1,4 +1,4 @@
-const CACHE_NAME = 'neuroicu-companion-v10';
+const CACHE_NAME = 'neuroicu-companion-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -96,7 +96,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(POCUS_IMAGES)).catch(() => {}));
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith('neuroicu-companion-') && k !== CACHE_NAME).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
