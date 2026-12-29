@@ -137,12 +137,32 @@
         { id: 'hie', label: 'Post-Arrest HIE', full: 'Post-Cardiac Arrest HIE', icon: 'heart-pulse' },
         { id: 'tbi_ais', label: 'TBI & AIS', full: 'Severe TBI & Acute Ischemic Stroke', icon: 'scan-line' },
         { id: 'se_gbs', label: 'SE & GBS', full: 'Status Epilepticus & GBS', icon: 'zap' },
-        { id: 'airway', label: 'Airway', full: 'Intubation & Extubation Criteria', icon: 'wind' }
+        { id: 'airway', label: 'Airway', full: 'Intubation & Extubation Criteria', icon: 'wind' },
+        { id: 'coma', label: 'Late Recovery', full: 'CRS-R & Prolonged Disorders of Consciousness', icon: 'eye' },
+        { id: 'family', label: 'Family Meeting', full: 'Baseline, Values & Family Meeting', icon: 'users' }
       ];
 
       function getDefaultState() {
         return {
           activeModule: 'ich',
+          pre: {},
+          coma: {
+            subTab: 'crs', // 'crs' | 'late' | 'drs'
+            aud: null, vis: null, mot: null, oro: null, com: null, aro: null,
+            log: [],
+            cause: null, // 'tbi' | 'anoxic' | 'other'
+            dx: null, // 'vs' | 'mcs'
+            time: null, // 'lt4w' | '4w_3m' | '3m_12m' | 'gt12m'
+            mk: {},
+            drs: { eye: null, com: null, mot: null, feed: null, toil: null, groom: null, fun: null, emp: null }
+          },
+          family: {
+            subTab: 'base', // 'base' | 'meet'
+            mrs: null, cfs: null, cog: null, life: null,
+            plan: {}, val: {},
+            best: null, likely: null, worst: null, conf: null, horizon: null, review: null,
+            steps: {}
+          },
           ich: {
             age: 68,
             gcs: 10,
@@ -318,7 +338,7 @@
         return m + ':' + (state[m].subTab || '');
       }
       function renderExampleNotice() {
-        if (confirmed[viewKey()]) return '';
+        if (confirmed[viewKey()] || ['coma', 'family'].includes(state.activeModule)) return '';
         return `<div class="mb-4 p-3 rounded-xl border border-amber-300 bg-amber-50 text-sm text-amber-900 flex flex-wrap items-center justify-between gap-3">
           <p class="flex-1 min-w-[220px]"><strong>Example patient.</strong> These fields start with made-up values. Check every one before you use a result.</p>
           <button type="button" data-confirm-fields class="px-3.5 py-2.5 rounded-lg bg-amber-900 text-white text-xs font-semibold">I have checked every field</button>
@@ -1211,7 +1231,7 @@
                   <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
                     <div class="border-b border-slate-100 pb-3">
                       <h2 class="text-base font-bold text-slate-900">ASTRAL Score (Acute Ischemic Stroke)</h2>
-                      <p class="text-xs text-slate-500 mt-0.5">Ntaios et al., Neurology 2012 — Predicts 3-month unfavorable functional outcome (mRS 3–6).</p>
+                      <p class="text-xs text-slate-500 mt-0.5">Ntaios et al., Neurology 2012 — Predicts 3-month unfavorable functional outcome (mRS 3–6). The 2026 Neurocritical Care Society guideline rates it not reliable on its own: it uses admission data only and ignores thrombectomy.</p>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       ${renderNumberInput('Age', 'tbi_ais.aisAge', d.aisAge, 18, 110, 1, 'yrs', '+1 per 5 yrs')}
@@ -1633,10 +1653,323 @@
         `;
       }
 
+      // ===================== BEFORE YOU PROGNOSTICATE =====================
+
+      const PRE_COMMON = {
+        sed: ['No sedative, opioid or paralytic effect remains', 'Allow for kidney or liver failure, age and cooling'],
+        sz: ['Seizures looked for and treated', 'EEG if the exam is worse than the scan explains'],
+        meta: ['Reversible causes corrected', 'Shock, hypoxia, fever, sodium, glucose, kidney, liver, infection'],
+        base: ['Pre-illness function recorded', 'mRS, frailty and cognition, in the Family Meeting tab'],
+        limit: ['Existing treatment limits considered', 'Early limits can make a poor prediction come true'],
+        multi: ['More than one type of evidence used', 'Exam over time, imaging and tests. Never one score alone']
+      };
+      const PRE_ITEMS = {
+        ich: [['time', 'At least 48–72 h since ICU admission', 'Exception: the most clinically devastated patients'], ['csf', 'Hydrocephalus treated or excluded', 'EVD working if one is in place'], 'sed', 'sz', 'meta', 'base', 'limit', 'multi'],
+        sah: [['csf', 'Hydrocephalus drained, then patient re-graded', 'A poor grade can improve after an EVD'], ['sec', 'Aneurysm secured and rebleeding excluded', ''], ['dci', 'New deficits checked for treatable delayed ischaemia', ''], 'sed', 'sz', 'meta', 'base', 'limit', 'multi'],
+        hie: [['gate', 'Step 1 gate below is complete', 'Covers 72 h, sedation and metabolic causes'], 'sz', 'base', 'limit', 'multi'],
+        tbi: [['time', 'At least 72 h of observation and full treatment', 'Longer if young, or if swelling is still settling'], ['icp', 'Mass lesions, hydrocephalus and ICP dealt with', ''], 'sed', 'sz', 'meta', 'base', 'limit', 'multi'],
+        ais: [['rep', 'Reperfusion result and follow-up scan known', 'Admission scores ignore thrombectomy and hospital course'], ['time', 'Observation period agreed for this patient', 'Set by expected course and confounders'], 'sed', 'sz', 'meta', 'base', 'limit', 'multi'],
+        se: [['ctl', 'Seizures controlled and anaesthetic washed out', 'Confirm on EEG'], ['cause', 'Treatable cause looked for', 'Autoimmune, infective, metabolic, drug-related'], 'meta', 'base', 'limit', 'multi'],
+        gbs: [['ask', 'Patient asked directly', 'Awareness is usually preserved, even when ventilated. Set up yes/no communication'], ['rx', 'IVIg or plasma exchange given, with time to respond', ''], ['mrc', 'MRC score not lowered by sedation or pain', ''], 'base', 'limit'],
+        coma: [['drug', 'Sedating medicines reviewed', 'Antiseizure drugs, opioids, baclofen, antipsychotics'], ['csf', 'Late hydrocephalus and seizures excluded', 'Both can stall recovery'], ['sense', 'Deafness, blindness, aphasia and paralysis considered', 'Each can hide awareness'], ['aro', 'Tested when most awake, sitting up if possible', ''], 'meta', 'base', 'limit', 'multi']
+      };
+      function preKey() {
+        const m = state.activeModule;
+        if (m === 'tbi_ais' || m === 'se_gbs') return state[m].subTab;
+        return PRE_ITEMS[m] ? m : null;
+      }
+      function preList(key) {
+        return PRE_ITEMS[key].map(i => typeof i === 'string' ? [i, PRE_COMMON[i][0], PRE_COMMON[i][1]] : i);
+      }
+      function preStatus(key) {
+        const items = preList(key), done = state.pre[key] || {};
+        return { items, done, n: items.filter(i => done[i[0]]).length, left: items.filter(i => !done[i[0]]).map(i => i[1]) };
+      }
+      const preOpen = {};
+      function renderPreCheck() {
+        const key = preKey();
+        if (!key) return '';
+        const p = preStatus(key), all = p.n === p.items.length;
+        return `
+          <details data-pre="${key}" ${preOpen[key] ? 'open' : ''} class="mb-4 rounded-xl border ${all ? 'border-emerald-300 bg-emerald-50' : 'border-sky-300 bg-sky-50'}">
+            <summary class="cursor-pointer px-4 py-3 text-sm text-slate-900">
+              <strong>Before you prognosticate: ${p.n} of ${p.items.length} checked.</strong>
+              ${all ? 'Recheck if anything changes.' : 'Treat results below as provisional.'}
+            </summary>
+            <div class="px-4 pb-4 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${p.items.map(i => renderToggleRow(i[1], i[2], `pre.${key}.${i[0]}`, !!p.done[i[0]])).join('')}
+              </div>
+              <button type="button" data-goto="family:base" class="px-3 py-2.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800">Record baseline and values</button>
+            </div>
+          </details>`;
+      }
+
+      // ===================== CRS-R, LATE RECOVERY, DRS =====================
+
+      const CRS = [
+        ['aud', 'Auditory', [[0, 'None'], [1, 'Startle'], [2, 'Localises to sound'], [3, 'Follows commands, reproducible', 'm'], [4, 'Follows commands, consistent', 'm']]],
+        ['vis', 'Visual', [[0, 'None'], [1, 'Startle'], [2, 'Fixation', 'm'], [3, 'Pursuit', 'm'], [4, 'Reaches for object', 'm'], [5, 'Recognises object', 'm']]],
+        ['mot', 'Motor', [[0, 'None'], [1, 'Abnormal posturing'], [2, 'Flexion withdrawal'], [3, 'Localises to pain', 'm'], [4, 'Manipulates object', 'm'], [5, 'Automatic motor response', 'm'], [6, 'Functional object use', 'e']]],
+        ['oro', 'Oromotor / verbal', [[0, 'None'], [1, 'Oral reflexes'], [2, 'Vocalises or oral movement'], [3, 'Intelligible words', 'm']]],
+        ['com', 'Communication', [[0, 'None'], [1, 'Intentional, not functional', 'm'], [2, 'Functional and accurate', 'e']]],
+        ['aro', 'Arousal', [[0, 'Unarousable'], [1, 'Eyes open with stimulation'], [2, 'Eyes open without stimulation'], [3, 'Attention']]]
+      ];
+      const DX_RANK = ['Incomplete', 'Coma', 'VS/UWS', 'MCS−', 'MCS+', 'Emerged from MCS'];
+      function calcCRS(d) {
+        const v = CRS.map(c => d[c[0]]);
+        const missing = CRS.filter(c => d[c[0]] === null).map(c => c[1]);
+        const untest = CRS.filter(c => d[c[0]] === -1).map(c => c[1]);
+        const full = !missing.length && !untest.length;
+        const total = full ? v.reduce((a, b) => a + b, 0) : null;
+        let dx = 'Incomplete';
+        if (d.mot === 6 || d.com === 2) dx = 'Emerged from MCS';
+        else if (d.aud >= 3 || d.vis === 5 || d.oro === 3 || d.com === 1) dx = 'MCS+';
+        else if (d.vis >= 2 || d.mot >= 3) dx = 'MCS−';
+        else if (full) dx = d.aro === 0 ? 'Coma' : 'VS/UWS';
+        const odd = d.aro === 0 && ['MCS−', 'MCS+', 'Emerged from MCS'].includes(dx);
+        return { missing, untest, full, total, dx, odd, any: v.some(x => x !== null) };
+      }
+      const DX_TEXT = {
+        'Coma': 'No eye opening and no sign of awareness.',
+        'VS/UWS': 'Eyes open, with reflex behaviour only in this session. One session cannot exclude awareness.',
+        'MCS−': 'Purposeful behaviour without language, such as fixation, pursuit or localising.',
+        'MCS+': 'Evidence of language: command following, words, object recognition or intentional communication.',
+        'Emerged from MCS': 'Functional communication or functional object use.'
+      };
+      const DRS = [
+        ['eye', 'Eye opening', ['Spontaneous', 'To speech', 'To pain', 'None']],
+        ['com', 'Communication', ['Oriented', 'Confused', 'Inappropriate', 'Incomprehensible', 'None']],
+        ['mot', 'Motor response', ['Obeys', 'Localises', 'Withdraws', 'Flexes', 'Extends', 'None']],
+        ['feed', 'Feeding: knows how and when', ['Complete', 'Partial', 'Minimal', 'None']],
+        ['toil', 'Toileting: knows how and when', ['Complete', 'Partial', 'Minimal', 'None']],
+        ['groom', 'Grooming: knows how and when', ['Complete', 'Partial', 'Minimal', 'None']],
+        ['fun', 'Level of functioning', ['Independent', 'Independent in special setting', 'Mildly dependent', 'Moderately dependent', 'Markedly dependent', 'Totally dependent']],
+        ['emp', 'Employability', ['Not restricted', 'Selected jobs', 'Sheltered work', 'Not employable']]
+      ];
+      function calcDRS(d) {
+        const v = DRS.map(i => d[i[0]]), missing = v.filter(x => x === null).length;
+        if (missing) return { missing, total: null, band: '' };
+        const t = v.reduce((a, b) => a + b, 0);
+        const band = t === 0 ? 'No disability' : t === 1 ? 'Mild' : t <= 3 ? 'Partial' : t <= 6 ? 'Moderate' : t <= 11 ? 'Moderately severe' : t <= 16 ? 'Severe' : t <= 21 ? 'Extremely severe' : t <= 24 ? 'Vegetative state range' : 'Extreme vegetative state range';
+        return { missing: 0, total: t, band };
+      }
+      const CAUSES = { tbi: 'Trauma', anoxic: 'Cardiac arrest / anoxia', other: 'Stroke, bleed or other' };
+      const TIMES = { lt4w: 'Under 4 weeks', '4w_3m': '4 weeks to 3 months', '3m_12m': '3 to 12 months', gt12m: 'Over 12 months' };
+      function calcLate(d) {
+        const crs = calcCRS(d);
+        const auto = ['MCS−', 'MCS+'].includes(crs.dx) ? 'mcs' : crs.dx === 'VS/UWS' ? 'vs' : null;
+        const dx = d.dx || auto;
+        if (!d.cause || !dx || !d.time) return { ready: false, dx, auto };
+        const tbi = d.cause === 'tbi', rows = [], notes = [];
+        if (dx === 'vs' && tbi) {
+          rows.push(['By 3 months', 38, '29–47%'], ['By 6 months', 67, '58–76%'], ['By 12 months', 78, '69–86%']);
+          notes.push('Recovered consciousness after traumatic VS/UWS lasting at least 28 days. Low confidence evidence.');
+        } else if (dx === 'vs') {
+          rows.push(['By 6 months', 17, '5–30%'], ['After 6 months, if still VS/UWS', 7.5, '0–24%']);
+          notes.push('Recovered consciousness after non-traumatic VS/UWS lasting at least 1 month. Low confidence evidence. Cause matters: anoxia and stroke are pooled here.');
+        } else {
+          notes.push('No pooled recovery rate exists for MCS. Outcome is generally better than for VS/UWS' + (tbi ? ', and better after trauma than other causes.' : ', though less good than after trauma.'));
+        }
+        if (d.time === 'lt4w') notes.unshift('Under 28 days this is not yet a prolonged disorder. The figures come from patients still unresponsive at 4 weeks, so use them only as a rough guide.');
+        if (tbi) notes.push('TRACK-TBI: of patients in a vegetative state 2 weeks after injury, 77% recovered consciousness and 25% regained orientation by 12 months.');
+        const chronic = dx === 'vs' && (tbi ? d.time === 'gt12m' : ['3m_12m', 'gt12m'].includes(d.time));
+        if (chronic) notes.push('Call this "chronic VS/UWS" and state how long it has lasted. Do not say "permanent". Late recovery is uncommon and usually leaves severe disability.');
+        if (d.time === 'gt12m' || (d.time === '3m_12m')) notes.push('The rates above count from the time of injury. They overstate the chance for someone who has already waited this long without change.');
+        const ama = tbi && d.time === '4w_3m';
+        return { ready: true, dx, auto, rows, notes, ama, tbi };
+      }
+      const MARKERS = {
+        tbi: [['drs', 'DRS below 26 at 2–3 months', 'Better chance of recovery within 12 months'], ['p300', 'P300 present at 2–3 months', 'Better chance'], ['eeg', 'Reactive EEG at 2–3 months', 'Better chance'], ['spect', 'Normal SPECT at 1–2 months', 'Possibly better'], ['mri', 'Corpus callosal lesions on MRI at 6–8 weeks', 'Possibly worse']],
+        anoxic: [['crs6', 'CRS-R 6 or more, over 1 month after onset', 'Recovery of responsiveness by 24 months more likely'], ['sep', 'Median nerve SEPs present on both sides', 'Recovery of responsiveness by 24 months more likely']],
+        other: []
+      };
+      function pick(label, path, cur, opts) { return renderSegmented(label, path, cur, opts.map(o => ({ val: o[0], label: o[1] }))); }
+      function card(title, sub, body) {
+        return `<div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4"><div><h2 class="text-base font-bold text-slate-900">${title}</h2>${sub ? `<p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${sub}</p>` : ''}</div>${body}</div>`;
+      }
+      function tabs(mod, cur, list) {
+        return `<div class="flex flex-wrap items-center gap-2">${list.map(t => `<button type="button" data-seg="${mod}.subTab" data-val="${t[0]}" data-active="${cur === t[0]}" class="sub-tab px-3.5 py-2.5 rounded-lg border text-xs font-semibold transition">${t[1]}</button>`).join('')}</div>`;
+      }
+      function cols(left, right) {
+        return `<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"><div class="lg:col-span-7 space-y-4">${left}</div><div class="lg:col-span-5 space-y-4">${right}</div></div>`;
+      }
+      function bullets(a) { return `<ul class="space-y-1.5 text-xs text-slate-700 list-disc pl-4 leading-relaxed">${a.map(x => `<li>${x}</li>`).join('')}</ul>`; }
+      const SRC = (t, u) => `<a class="underline text-sky-800" target="_blank" rel="noopener" href="${u}">${t}</a>`;
+
+      function renderComa() {
+        const d = state.coma, head = tabs('coma', d.subTab, [['crs', 'CRS-R'], ['late', 'Late recovery'], ['drs', 'Disability Rating Scale']]);
+        if (d.subTab === 'crs') {
+          const c = calcCRS(d);
+          const best = d.log.reduce((m, x) => DX_RANK.indexOf(x.dx) > DX_RANK.indexOf(m) ? x.dx : m, 'Incomplete');
+          const left = card('Coma Recovery Scale-Revised', 'Score the best response in each part. • marks a sign of minimal consciousness, † a sign of emergence. Test with the official manual: how you test changes the score.',
+            CRS.map(x => pick(x[1], 'coma.' + x[0], d[x[0]], x[2].map(o => [o[0], `${o[0]} ${o[1]}${o[2] === 'm' ? ' •' : o[2] === 'e' ? ' †' : ''}`]).concat([[-1, 'Untestable']]))).join(''));
+          const tone = c.dx === 'Incomplete' ? 'bg-slate-50 border-slate-200 text-slate-800' : badgeClasses(c.dx === 'Coma' || c.dx === 'VS/UWS' ? 'amber' : c.dx === 'Emerged from MCS' ? 'emerald' : 'sky');
+          const right = `
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">This session</h3>
+              <div class="p-4 rounded-xl border ${tone}">
+                <div class="flex items-center justify-between gap-3"><span class="text-lg font-extrabold">${c.dx === 'Incomplete' ? 'Not yet scored' : c.dx}</span><span class="text-2xl font-extrabold">${c.total === null ? '–' : c.total}<span class="text-xs font-medium">/23</span></span></div>
+                <p class="text-xs mt-1 leading-relaxed">${c.dx === 'Incomplete' ? (c.missing.length ? 'Still to score: ' + c.missing.join(', ') + '.' : 'Some parts were untestable, so awareness cannot be excluded.') : DX_TEXT[c.dx]}</p>
+                ${c.total >= 10 && c.total !== null ? '<p class="text-xs mt-1">A total of 10 or more is strong evidence of awareness.</p>' : ''}
+              </div>
+              ${c.odd ? '<p class="text-xs p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900">Arousal 0 does not fit with purposeful responses. Recheck the scores.</p>' : ''}
+              ${c.dx !== 'Incomplete' && c.missing.length ? `<p class="text-xs text-slate-600">Diagnosis rests on the signs scored so far. Still to score: ${c.missing.join(', ')}.</p>` : ''}
+              <button type="button" data-crs-save ${c.dx === 'Incomplete' ? 'disabled' : ''} class="w-full px-3.5 py-3 rounded-lg text-sm font-semibold ${c.dx === 'Incomplete' ? 'bg-slate-200 text-slate-500' : 'bg-[#0f2942] text-white'}">Add to series and start next</button>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-2">
+              <h3 class="text-sm font-bold text-slate-900">Series: ${d.log.length} of at least 5</h3>
+              ${d.log.length ? `<ol class="text-xs text-slate-700 list-decimal pl-5 space-y-1">${d.log.map(x => `<li>${x.dx}${x.total === null ? '' : `, total ${x.total}/23`}</li>`).join('')}</ol><p class="text-sm text-slate-900">Best so far: <strong>${best}</strong></p>` : ''}
+              <p class="text-xs text-slate-600 leading-relaxed">Use the best result, not the average. In one study a single session misdiagnosed 36% compared with six. The series clears when you close or reload the page.</p>
+            </div>
+            <div class="p-3.5 rounded-xl border border-sky-200 bg-sky-50 text-xs text-sky-900 leading-relaxed"><strong>No response is not proof of no awareness.</strong> In a 2024 study, 25% of patients who could not follow commands at the bedside did so on functional MRI or EEG. ${SRC('Bodien, NEJM 2024', 'https://doi.org/10.1056/NEJMoa2400645')}</div>
+            <p class="text-xs text-slate-600">CRS-R © 2004 Giacino. Official ${SRC('administration manual', 'https://www.sralab.org/sites/default/files/2020-12/CRS-R_Manual20201210.pdf')}. Session study: Wannez, Ann Neurol 2017. Total score: ${SRC('Bodien 2016', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5018674')}.</p>`;
+          return `<div class="space-y-4">${head}${cols(left, right)}</div>`;
+        }
+        if (d.subTab === 'late') {
+          const l = calcLate(d), mk = MARKERS[d.cause] || [];
+          const left = card('Late recovery of consciousness', 'For patients still not showing awareness, or only minimal awareness, weeks after injury.',
+            pick('Cause', 'coma.cause', d.cause, Object.entries(CAUSES)) +
+            pick('Current state' + (l.auto && !d.dx ? ' (from CRS-R)' : ''), 'coma.dx', l.dx, [['vs', 'Vegetative / unresponsive wakefulness'], ['mcs', 'Minimally conscious']]) +
+            pick('Time since injury', 'coma.time', d.time, Object.entries(TIMES))) +
+            (mk.length ? card('Tests that shift the estimate', 'Tick what applies. These are not added into a score, because there is no agreed, well-validated way to combine them.',
+              `<div class="space-y-2">${mk.map(m => renderToggleRow(m[1], m[2], 'coma.mk.' + m[0], !!d.mk[m[0]])).join('')}</div>`) : '') +
+            (d.cause === 'tbi' ? card('Dependence at 1 year after TBI', 'Independent factors in 1,960 patients not following commands on arrival at rehabilitation. Numbers are odds ratios for death or dependency.', `
+              <table class="w-full text-xs text-slate-800"><tbody>${[['Age over 55', '4.3'], ['Motor: flexion, extension or none', '3.4'], ['Totally dependent (DRS)', '2.6'], ['Unemployed before injury', '2.1'], ['Craniectomy', '1.8'], ['Motor: withdrawal only', '1.7'], ['Non-cortical contusion', '1.7'], ['Intraventricular blood on first CT', '1.6'], ['Followed commands within 5 days', '0.5 (protective)']].map(x => `<tr class="border-b border-slate-100"><td class="py-1.5 pr-3">${x[0]}</td><td class="py-1.5 text-right font-semibold">${x[1]}</td></tr>`).join('')}</tbody></table>
+              <p class="text-xs text-slate-600 leading-relaxed">Do not turn these into a percentage. The model did poorly in a second cohort (AUROC 0.66) and when it predicted dependency it was right only 50 to 61% of the time. ${SRC('TBI Model Systems and TRACK-TBI', 'https://escholarship.org/uc/item/9cg5m3t8')}</p>`) : '');
+          const right = `
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-4">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Recovered consciousness</h3>
+              ${!l.ready ? '<p class="text-sm text-slate-700">Choose cause, state and time to see published recovery rates.</p>' : `
+                ${l.rows.map(x => `<div><div class="flex justify-between text-xs font-semibold mb-1"><span class="text-slate-700">${x[0]}</span><span class="text-slate-900">${x[1]}% <span class="font-normal text-slate-600">(${x[2]})</span></span></div><div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-sky-600" style="width:${x[1]}%"></div></div></div>`).join('')}
+                ${bullets(l.notes)}
+                <p class="text-xs p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900">Consciousness is not independence. Many who recover awareness still need daily help.</p>`}
+            </div>
+            ${l.ama ? '<div class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50 text-xs text-emerald-900 leading-relaxed"><strong>Consider amantadine.</strong> AAN 2018: 100–200 mg twice daily for adults in traumatic VS/UWS or MCS, 4 to 16 weeks after injury, to speed early recovery. Check kidney function, seizure risk and interactions first.</div>' : ''}
+            ${card('Next steps', '', bullets(['Repeat the CRS-R over days, then at each review.', 'Refer early to a team that specialises in disorders of consciousness.', 'Treat pain, contractures, infection and poor sleep.', 'Plan a review date with the family. Avoid a single final verdict.']))}
+            <p class="text-xs text-slate-600">Sources: ${SRC('AAN guideline 2018', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6139814')}, ${SRC('AAN systematic review', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6139817')}, ${SRC('TRACK-TBI, JAMA Neurol 2021', 'https://doi.org/10.1001/jamaneurol.2021.2043')}.</p>`;
+          return `<div class="space-y-4">${head}${cols(left, right)}</div>`;
+        }
+        const g = calcDRS(d.drs);
+        const left = card('Disability Rating Scale', 'Tracks recovery from coma to community. Lower is better. For feeding, toileting and grooming, score awareness of how and when, not physical ability.',
+          DRS.map(i => pick(i[1], 'coma.drs.' + i[0], d.drs[i[0]], i[2].map((o, n) => [n, `${n} ${o}`]))).join(''));
+        const right = `
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">DRS total</h3>
+            <div class="p-4 rounded-xl border bg-slate-50 border-slate-200"><div class="flex items-center justify-between gap-3"><span class="text-base font-bold text-slate-900">${g.total === null ? `${g.missing} item${g.missing === 1 ? '' : 's'} left` : g.band}</span><span class="text-2xl font-extrabold text-[#0f2942]">${g.total === null ? '–' : g.total}<span class="text-xs font-medium">/29</span></span></div></div>
+            <p class="text-xs text-slate-700 leading-relaxed">After traumatic VS/UWS, a DRS below 26 at 2 to 3 months probably means a better chance of recovery within 12 months (AAN 2018).</p>
+            <p class="text-xs text-slate-600">Developed for TBI. ${SRC('Scale details', 'https://www.tbims.org/combi/drs')}. The bands describe disability. They do not replace a CRS-R diagnosis.</p>
+          </div>`;
+        return `<div class="space-y-4">${head}${cols(left, right)}</div>`;
+      }
+
+      // ===================== BASELINE, VALUES, FAMILY MEETING =====================
+
+      const MRS = [[0, '0 No symptoms'], [1, '1 Symptoms, no disability'], [2, '2 Slight disability, independent'], [3, '3 Needs some help, walks alone'], [4, '4 Needs help to walk and with daily care'], [5, '5 Bedbound, constant care']];
+      const CFS = [[1, '1 Very fit'], [2, '2 Fit'], [3, '3 Managing well'], [4, '4 Very mild frailty'], [5, '5 Mild'], [6, '6 Moderate'], [7, '7 Severe'], [8, '8 Very severe'], [9, '9 Terminally ill']];
+      const PLAN = [['acp', 'Advance care plan looked for', 'Check records, not only the family’s memory'], ['who', 'Right person to speak for the patient identified', 'And who else needs to be there'], ['asked', 'Patient asked directly, if able', 'Use an interpreter or communication aid if needed']];
+      const VALS = [['help', 'Needing daily help with washing and dressing'], ['walk', 'Not walking again'], ['talk', 'Not being able to speak'], ['tube', 'Long-term tube feeding'], ['home', 'Living in a nursing home'], ['know', 'Not recognising family']];
+      const VOPT = [['yes', 'Acceptable'], ['no', 'Not acceptable'], ['un', 'Not known']];
+      const OUT = [['indep', 'living independently'], ['some', 'living at home with some daily help'], ['wheel', 'awake and communicating, but needing help with most care'], ['full', 'needing full care, with limited communication'], ['unaware', 'staying unaware of surroundings'], ['die', 'dying from this illness']];
+      const outText = k => (OUT.find(o => o[0] === k) || [])[1];
+      const SAY = {
+        indep: 'they would live independently again',
+        some: 'they would live at home, with some help each day',
+        wheel: 'they would be awake and able to communicate, but would need help with most of their care',
+        full: 'they would need full care, and could communicate only a little',
+        unaware: 'they would not become aware of the people around them',
+        die: 'they would die from this illness, even with full treatment'
+      };
+      const CONF = [['low', 'Low'], ['mod', 'Moderate'], ['high', 'High']];
+      const HZ = [['weeks', 'Weeks'], ['months', 'Months'], ['year', 'A year or more']];
+      const RV = [[2, '2 days'], [3, '3 days'], [5, '5 days'], [7, '1 week'], [14, '2 weeks']];
+      const STEPS = [
+        ['prep', 'Prepare the team', 'Agree on facts, the outlook and who leads. Find a private room and an interpreter. Do not use a relative to interpret.', ''],
+        ['ask', 'Ask first', 'Learn what they understand and how much they want to know.', '“What have you been told so far? What worries you most?”'],
+        ['person', 'Learn about the person', 'Bring the values already recorded.', '“Tell us about them. What makes a good day? What would they say if they could hear us?”'],
+        ['news', 'Give a headline, then stop', 'One or two plain sentences. Then wait.', '“I have serious news. The brain has been badly injured.”'],
+        ['cases', 'Give best, most likely and worst case', 'Use the wording built on this page.', ''],
+        ['unsure', 'Name the uncertainty', 'Say what is unknown and when you may know more.', '“I wish I could be certain. I can’t be, and here is what we are watching.”'],
+        ['emotion', 'Respond to emotion before facts', 'Silence is fine. Do not fill it with data.', '“This is so much to take in. We’re here with you.”'],
+        ['rec', 'Offer a recommendation', 'Link it to the patient’s values. Do not hand the family the whole weight of the decision.', '“From what you’ve told us, we recommend…”'],
+        ['close', 'Agree the plan and the next meeting', 'Ask them to say it back. Give a name to call. Document it the same day.', '“What will you tell the rest of the family tonight?”']
+      ];
+      function familyScript(d) {
+        if (!d.best || !d.likely || !d.worst || !d.conf || !d.horizon) return null;
+        const c = { low: 'We are very unsure about this, and it could turn out better or worse.', mod: 'We are fairly confident, but we could still be wrong.', high: 'We are confident about this, although no prediction is certain.' }[d.conf];
+        const h = { weeks: 'over the coming weeks', months: 'over the coming months', year: 'over a year or longer' }[d.horizon];
+        let t = `“We hope for the best, and we want to be honest about what could happen. In the best case, ${SAY[d.best]}. In the worst case, ${SAY[d.worst]}. What we think is most likely is that ${SAY[d.likely]}. If recovery comes, it would be ${h}. ${c}”`;
+        if (d.review) t += `\n\n“We suggest continuing full treatment for now, and meeting again in ${RV.find(x => x[0] === d.review)[1]} to look at how things have changed. We will watch for waking, following commands, and any new complications. Then we will decide the next step together.”`;
+        return t;
+      }
+      function renderFamily() {
+        const d = state.family, head = tabs('family', d.subTab, [['base', 'Baseline and values'], ['meet', 'Family meeting guide']]);
+        if (d.subTab === 'base') {
+          const no = VALS.filter(v => d.val[v[0]] === 'no').map(v => v[1]), un = VALS.filter(v => d.val[v[0]] !== 'yes' && d.val[v[0]] !== 'no').length;
+          const flags = [];
+          if (d.mrs >= 3) flags.push('Already needed help before this illness. Many scores were built on more independent patients, and “good outcome” may not be reachable for reasons unrelated to this injury.');
+          if (d.cfs >= 5) flags.push('Frail before this illness. Expect slower recovery and more complications.');
+          if (d.cog === 'dem') flags.push('Known dementia. Judge change against this baseline, not against normal.');
+          if (d.life === 'yes') flags.push('Another illness limits life expectancy. Discuss both together.');
+          const left = card('Before this illness', 'Ask about a month ago, not the day of admission.',
+            pick('Modified Rankin Scale', 'family.mrs', d.mrs, MRS) + pick('Clinical Frailty Scale', 'family.cfs', d.cfs, CFS) +
+            pick('Memory and thinking', 'family.cog', d.cog, [['ok', 'No concerns'], ['mild', 'Mild problems'], ['dem', 'Dementia']]) +
+            pick('Another illness that limits life expectancy', 'family.life', d.life, [['no', 'No'], ['yes', 'Yes'], ['un', 'Not known']])) +
+            card('What would this person accept?', 'Ask what the patient would say, not what the family wants. People often adapt to disability better than they predict, so treat answers as a guide.',
+              VALS.map(v => pick(v[1], 'family.val.' + v[0], d.val[v[0]] ?? null, VOPT)).join(''));
+          const right = card('Who speaks for the patient', '', `<div class="space-y-2">${PLAN.map(p => renderToggleRow(p[1], p[2], 'family.plan.' + p[0], !!d.plan[p[0]])).join('')}</div>
+              <p class="text-xs p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 leading-relaxed"><strong>In Singapore:</strong> a donee under a Lasting Power of Attorney cannot decide on life-sustaining treatment, or on treatment to prevent serious deterioration. The doctor decides in the patient’s best interests, after hearing from the donee and family. An Advance Care Plan guides care but is not legally binding. An Advance Medical Directive applies only in terminal illness; follow hospital policy before asking about or checking for one. ${SRC('Mental Capacity Act', 'https://sso.agc.gov.sg/Act/MCA2008')}</p>`) +
+            card('Read alongside the scores', '', flags.length ? bullets(flags) : '<p class="text-xs text-slate-600">Points that change how you read a score will appear here.</p>') +
+            card('Not acceptable to this person', '', (no.length ? bullets(no) : '<p class="text-xs text-slate-600">None recorded.</p>') + (un ? `<p class="text-xs text-slate-600">${un} of ${VALS.length} still not known.</p>` : '') +
+              '<button type="button" data-goto="family:meet" class="w-full px-3.5 py-3 rounded-lg bg-[#0f2942] text-white text-sm font-semibold">Plan the family meeting</button>');
+          return `<div class="space-y-4">${head}${cols(left, right)}</div>`;
+        }
+        const sc = familyScript(d), rank = k => OUT.findIndex(o => o[0] === k);
+        const odd = d.best && d.likely && d.worst && !(rank(d.best) <= rank(d.likely) && rank(d.likely) <= rank(d.worst));
+        const cap = OUT.map(o => [o[0], o[1][0].toUpperCase() + o[1].slice(1)]);
+        const left = card('Build what you will say', 'Choose with the team before the meeting. Base it on the whole picture, not one score.',
+          pick('Best case', 'family.best', d.best, cap) + pick('Most likely', 'family.likely', d.likely, cap) + pick('Worst case', 'family.worst', d.worst, cap) +
+          pick('How sure are we?', 'family.conf', d.conf, CONF) + pick('Recovery would take', 'family.horizon', d.horizon, HZ) +
+          pick('Time-limited trial: review in', 'family.review', d.review, RV)) +
+          `<div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3"><h2 class="text-base font-bold text-slate-900">Wording</h2>
+            ${odd ? '<p class="text-xs p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900">The three cases are out of order. Check that best is no worse than most likely, and worst is no better.</p>' : ''}
+            ${sc && !odd ? `<div class="text-base text-slate-900 leading-relaxed space-y-3">${sc.split('\n\n').map(p => `<p>${p}</p>`).join('')}</div><p class="text-xs text-slate-600">Put it in your own words. Use the patient’s name.</p>` : (!odd ? '<p class="text-sm text-slate-700">Choose the three cases, how sure you are, and the time frame.</p>' : '')}</div>`;
+        const right = card('Meeting steps', '', `<div class="space-y-2">${STEPS.map((x, i) => `
+            <label class="flex items-start gap-3 p-3 rounded-lg border ${d.steps[x[0]] ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-slate-200'} cursor-pointer">
+              <input type="checkbox" data-bind="family.steps.${x[0]}" ${d.steps[x[0]] ? 'checked' : ''} class="mt-0.5 h-5 w-5 rounded border-slate-300 shrink-0" />
+              <span class="min-w-0"><span class="block text-sm font-semibold text-slate-900">${i + 1}. ${x[1]}</span><span class="block text-xs text-slate-700 mt-0.5 leading-relaxed">${x[2]}</span>${x[3] ? `<span class="block text-sm text-sky-900 mt-1.5 leading-relaxed">${x[3]}</span>` : ''}</span>
+            </label>`).join('')}</div>`) +
+          card('A time-limited trial needs', '', bullets(['A goal the patient would value.', 'A review date, set now.', 'Signs that mean better, and signs that mean worse.', 'Agreement on what happens at review. Continuing is a valid result.'])) +
+          card('Avoid', '', bullets(['“Do you want us to do everything?”', '“There is nothing more we can do.”', 'Quoting one percentage as if it were this patient’s fate.', 'Presenting an early limit on treatment as urgent when it is not.'])) +
+          `<p class="text-xs text-slate-600">Good practice drawn from the Neurocritical Care Society guidelines for ${SRC('ICH', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10959839')}, ${SRC('TBI', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10959796')} and ${SRC('stroke', 'https://doi.org/10.1007/s12028-026-02486-3')}, and a ${SRC('2023 neuropalliative review', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11271663/')}. The sample phrases are suggestions, not validated scripts.</p>`;
+        return `<div class="space-y-4">${head}${cols(left, right)}</div>`;
+      }
+
       // ===================== COPY ROUNDS SUMMARY =====================
 
       function buildRoundsSummary() {
         const m = state.activeModule;
+        if (m === 'coma') {
+          const d = state.coma, c = calcCRS(d), g = calcDRS(d.drs), l = calcLate(d), o = ['NICU Rounds Summary — Late Recovery'];
+          if (c.any) o.push(`CRS-R this session: ${c.dx}${c.total === null ? '' : `, ${c.total}/23`} (${CRS.map(x => `${x[1]} ${d[x[0]] === null ? '?' : d[x[0]] === -1 ? 'untestable' : d[x[0]]}`).join(', ')})`);
+          if (d.log.length) o.push(`CRS-R series (${d.log.length}): ${d.log.map(x => x.dx + (x.total === null ? '' : ` ${x.total}`)).join('; ')}`);
+          if (l.ready) o.push(`${CAUSES[d.cause]}, ${l.dx === 'vs' ? 'VS/UWS' : 'MCS'}, ${TIMES[d.time].toLowerCase()}. ${l.rows.length ? 'Published recovery of consciousness: ' + l.rows.map(x => `${x[0].toLowerCase()} ${x[1]}% (${x[2]})`).join('; ') + '. Low confidence.' : 'No pooled recovery rate for MCS.'}`);
+          const mk = (MARKERS[d.cause] || []).filter(x => d.mk[x[0]]).map(x => `${x[1]} (${x[2].toLowerCase()})`);
+          if (mk.length) o.push('Markers: ' + mk.join('; '));
+          if (g.total !== null) o.push(`DRS ${g.total}/29 (${g.band})`);
+          return o.length > 1 ? o.join('\n') : o[0] + '\nNothing scored yet.';
+        }
+        if (m === 'family') {
+          const d = state.family, lab = (a, k) => { const x = a.find(q => q[0] === k); return x ? x[1] : 'not recorded'; };
+          const o = ['NICU Rounds Summary — Baseline, Values and Family Meeting', `Pre-illness mRS: ${lab(MRS, d.mrs)} | Clinical Frailty Scale: ${lab(CFS, d.cfs)}`];
+          VOPT.forEach(v => { const x = VALS.filter(q => d.val[q[0]] === v[0]).map(q => q[1].toLowerCase()); if (x.length) o.push(`${v[1]}: ${x.join('; ')}`); });
+          const pl = PLAN.filter(p => !d.plan[p[0]]).map(p => p[1].toLowerCase());
+          if (pl.length) o.push('Not yet done: ' + pl.join('; '));
+          const t = familyScript(d);
+          if (t) o.push(`Best case: ${outText(d.best)}. Most likely: ${outText(d.likely)}. Worst case: ${outText(d.worst)}. Confidence: ${lab(CONF, d.conf).toLowerCase()}.`);
+          if (d.review) o.push(`Time-limited trial, review in ${lab(RV, d.review)}.`);
+          return o.join('\n');
+        }
         if (m === 'ich') {
           const d = state.ich, r = calcICH(d);
           return `NICU Rounds Summary — ICH\nInputs: Age ${d.age}y, GCS ${d.gcs}, NIHSS ${d.nihss}, Vol ${d.volume} mL (${d.location}), IVH: ${d.ivh ? 'Yes' : 'No'}, OAC: ${d.oac ? 'Yes' : 'No'}\nScores: ICH Score ${r.ich}/6 (hist. 30d mort ${r.ichMort}) | max-ICH ${r.maxIch}/9 | FUNC ${r.func}/11 (90d indep ${r.funcIndepAll} all / ${r.funcIndepSurv} survivors)\nNote: Defer early WLST ≥24–48h; integrate trajectory off sedation.`;
@@ -1703,6 +2036,7 @@
         const parts = path.split('.');
         let cur = state;
         for (let i = 0; i < parts.length - 1; i++) {
+          if (cur[parts[i]] === undefined) cur[parts[i]] = {};
           cur = cur[parts[i]];
         }
         cur[parts[parts.length - 1]] = val;
@@ -1718,6 +2052,8 @@
             <span>${m.label}</span>
           </button>
         `).join('');
+        const on = nav.querySelector('[data-active="true"]');
+        if (on) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - 24;
       }
 
       function renderMain() {
@@ -1731,9 +2067,11 @@
           case 'tbi_ais': html = renderTbiAis(); break;
           case 'se_gbs': html = renderSeGbs(); break;
           case 'airway': html = renderAirway(); break;
+          case 'coma': html = renderComa(); break;
+          case 'family': html = renderFamily(); break;
           default: html = renderICH();
         }
-        root.innerHTML = renderExampleNotice() + html;
+        root.innerHTML = renderExampleNotice() + renderPreCheck() + html;
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
           window.lucide.createIcons();
         }
@@ -1750,9 +2088,28 @@
         if (!btn) return;
         state.activeModule = btn.getAttribute('data-module');
         renderAll();
+        window.scrollTo(0, 0);
       });
 
       document.getElementById('app-root').addEventListener('click', (e) => {
+        const go = e.target.closest('[data-goto]');
+        if (go) {
+          const [mod, tab] = go.getAttribute('data-goto').split(':');
+          state.activeModule = mod;
+          if (tab) state[mod].subTab = tab;
+          renderAll();
+          window.scrollTo(0, 0);
+          return;
+        }
+        if (e.target.closest('[data-crs-save]')) {
+          const c = calcCRS(state.coma);
+          if (c.dx === 'Incomplete') return;
+          state.coma.log.push({ dx: c.dx, total: c.total });
+          CRS.forEach(x => { state.coma[x[0]] = null; });
+          renderMain();
+          showToast('Session added to series');
+          return;
+        }
         if (e.target.closest('[data-confirm-fields]')) {
           confirmed[viewKey()] = true;
           renderMain();
@@ -1765,10 +2122,16 @@
           if (/^-?\d+(\.\d+)?$/.test(val) && !path.endsWith('subTab')) {
             val = Number(val);
           }
+          if (/^(coma|family)\./.test(path) && !path.endsWith('subTab') && seg.getAttribute('data-active') === 'true') val = null;
           setByPath(path, val);
           renderMain();
         }
       });
+
+      // Remember whether the pre-check is open, so ticking a box does not close it
+      document.getElementById('app-root').addEventListener('toggle', (e) => {
+        if (e.target.matches && e.target.matches('details[data-pre]')) preOpen[e.target.getAttribute('data-pre')] = e.target.open;
+      }, true);
 
       document.getElementById('app-root').addEventListener('change', (e) => {
         const t = e.target;
@@ -1799,13 +2162,17 @@
       document.getElementById('btn-reset-module').addEventListener('click', () => {
         const fresh = getDefaultState();
         state[state.activeModule] = fresh[state.activeModule];
+        ({ tbi_ais: ['tbi', 'ais'], se_gbs: ['se', 'gbs'] }[state.activeModule] || [state.activeModule]).forEach((k) => { delete state.pre[k]; });
         Object.keys(confirmed).forEach((k) => { if (k.startsWith(state.activeModule + ':')) delete confirmed[k]; });
         renderMain();
-        showToast('Module reset to example values');
+        showToast(['coma', 'family'].includes(state.activeModule) ? 'Module cleared' : 'Module reset to example values');
       });
 
       document.getElementById('btn-copy-summary').addEventListener('click', () => {
-        copyToClipboard((confirmed[viewKey()] ? '' : '[UNCHECKED: may contain example values]\n') + buildRoundsSummary());
+        const key = preKey(), p = key ? preStatus(key) : null;
+        const blank = ['coma', 'family'].includes(state.activeModule);
+        copyToClipboard((confirmed[viewKey()] || blank ? '' : '[UNCHECKED: may contain example values]\n') + buildRoundsSummary() +
+          (p ? `\nBefore prognosticating: ${p.n}/${p.items.length} checked${p.left.length ? '. Outstanding: ' + p.left.join('; ') : ''}` : ''));
       });
 
       // Init
