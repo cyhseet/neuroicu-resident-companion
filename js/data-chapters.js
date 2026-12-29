@@ -749,7 +749,7 @@ window.NICU_CHAPTERS = [
     summary: 'Comatose post-ROSC survivors suffer ischemia-reperfusion brain injury. ERC-ESICM 2025 advises active fever prevention (≤ 37.5°C) for 36–72 hours, not routine hypothermia. In TTM-2, cooling to 33°C gave no better outcome than fever prevention. Formal neuroprognostication must ALWAYS be multimodal and delayed until ≥ 72 hours post-ROSC (and after sedative washout/normothermia).',
     keyTargets: [
       'Temp ≤ 37.5°C × 36–72h',
-      'Do not actively rewarm mild hypothermia (32–36°C)',
+      'No active rewarming at 32–36°C',
       'MAP > 60–65 mmHg',
       'PaO₂ 75–100 | PaCO₂ 35–45 mmHg',
       'Prognosticate ONLY ≥ 72h Post-ROSC'
