@@ -1054,3 +1054,5 @@ p { margin: 0; }
 @media (max-width: 380px) {
   .bnav-btn { font-size: 0.6rem; }
 }
+
+.main-content, main { overflow-wrap: anywhere; }

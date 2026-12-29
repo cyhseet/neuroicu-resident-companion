@@ -1,4 +1,4 @@
-const CACHE_NAME = 'neuroicu-companion-v7';
+const CACHE_NAME = 'neuroicu-companion-v8';
 const ASSETS = [
   './',
   './index.html',
